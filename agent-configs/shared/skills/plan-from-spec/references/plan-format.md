@@ -11,13 +11,13 @@ A plan set turns an approved spec into work that implementer sessions execute on
   .state/<slice>.yaml    agent-only progress for that child plan
 ```
 
-Name the directory with a kebab-case slug of the spec's subject. Keep new plan sets private by default under [documentation boundaries](../../write-spec/references/document-boundaries.md). Ensure their path is covered by a repository `.gitignore` unless the user explicitly chooses public plans; do not change global or `.git/` ignore settings. Report existing tracked plans instead of untracking them. Keep each plan file under 40 KB, write each paragraph and list item on one line, and leave out a step or section that has nothing to say.
+Name the directory with a kebab-case slug of the spec's subject. For a spec at `specs/<focus-area>/SPEC.md`, use the focus-area name. Keep new plan sets private by default under [documentation boundaries](../../write-spec/references/document-boundaries.md). Ensure their path is covered by a repository `.gitignore` unless the user explicitly chooses public plans; do not change global or `.git/` ignore settings. Report existing tracked plans instead of untracking them. Keep each plan file under 40 KB, write each paragraph and list item on one line, and leave out a step or section that has nothing to say.
 
 ## Root plan
 
 ```yaml
 ---
-spec: ../../SPEC.md
+spec: ../../specs/core/SPEC.md
 status: draft # or ready
 spec-baseline: sha256:<digest> # copy the checker's --fingerprint output
 out-of-scope: [REQ-legacy-import] # requirements no plan covers
@@ -38,7 +38,7 @@ The root plan has these sections:
 
 ```yaml
 ---
-spec: ../../SPEC.md
+spec: ../../specs/core/SPEC.md
 parent: README.md
 requirements: [REQ-export-overwrite, REQ-session-restore]
 blocked-by: [storage.md]

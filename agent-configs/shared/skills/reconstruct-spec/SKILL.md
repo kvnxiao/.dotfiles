@@ -13,7 +13,7 @@ Use the shared [spec format](../review-spec/references/spec-format.md) and [reco
 
 ## 1. Establish the subject and evidence baseline
 
-Read repository instructions, the existing spec if any, and enough product documentation and entrypoints to explain the subject. Honor the requested repository or subsystem boundary. Use the repository's destinations, defaulting to root `SPEC.md`, area files in `specs/`, and research in `docs/research/`.
+Read repository instructions, the existing spec if any, and enough product documentation and entrypoints to explain the subject. Honor the requested repository or subsystem boundary. Use the repository's destinations, defaulting to `specs/<focus-area>/SPEC.md` with area files in the same folder, and research in `docs/research/`.
 
 Note the inspected revision and relevant working changes in the session. If existing spec files are committed, record `git rev-parse HEAD` as the amendment base for review. Identify the relevant configurations and supported versions; do not assume one local setup represents every deployment.
 

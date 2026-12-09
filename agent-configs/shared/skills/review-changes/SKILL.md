@@ -53,17 +53,18 @@ Resolve the default branch from the remote's symbolic `HEAD` or repository metad
 
 ### Find the governing spec
 
-Skip this lookup when the review takes the fast path. Otherwise, find the spec that governs the scoped changes, using the first source that applies:
+Skip this lookup when the review takes the fast path. Otherwise, find each spec that governs the scoped changes, using the first source that applies:
 
 1. A spec path in the request or issue, or a plan path whose frontmatter `spec` names it.
 2. A spec location in the repository instructions.
-3. The nearest `SPEC.md` at or above the changed files whose frontmatter has `status: approved`.
+3. Each `specs/<focus-area>/SPEC.md` whose frontmatter has `status: approved` and whose focus area includes the changed behavior, judged from each root's purpose and requirements overview. A change can have several governing specs. When no focus area includes the changed behavior, record every approved focus-area spec, so the reviewers can report behavior that no requirement covers.
+4. The nearest `SPEC.md` at or above the changed files whose frontmatter has `status: approved`.
 
-When no plan was named, record the one plan set under `.plans/` whose root `README.md` names that spec, if exactly one does. When no spec is found, record "no governing spec"; the reviewers skip the Governing spec check.
+When no plan was named, record for each governing spec the one plan set under `.plans/` whose root `README.md` names it, if exactly one does. When no spec is found, record "no governing spec"; the reviewers skip the Governing spec check.
 
 ### Record the assignment
 
-Record the repository/worktree, scope kind, base/target IDs or working contents, selected paths, intent, mode, assessments, governing spec and plan, applicable rule paths, and known uncertainties. Label inferred intent; report unknown requirements instead of inventing them. Include governing `AGENTS.md`/`CLAUDE.md` paths from the repository root through the scoped directories, plus relevant `*-rules` skills.
+Record the repository/worktree, scope kind, base/target IDs or working contents, selected paths, intent, mode, assessments, governing specs and plans, applicable rule paths, and known uncertainties. Label inferred intent; report unknown requirements instead of inventing them. Include governing `AGENTS.md`/`CLAUDE.md` paths from the repository root through the scoped directories, plus relevant `*-rules` skills.
 
 Keep the reviewed contents stable until reviewers return. If the user or another process changes them, reconcile the changed scope and invalidate affected findings/checks before applying fixes.
 

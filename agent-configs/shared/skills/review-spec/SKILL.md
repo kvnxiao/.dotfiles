@@ -16,13 +16,13 @@ Honor explicit user constraints, then a supplied `mode=report` or `mode=apply`. 
 - **Report:** Return findings without editing.
 - **Apply:** Correct confirmed defects within the authorized scope. Resolve product decisions through the calling workflow's `brainstorm` before changing the contract.
 
-Preserve a caller's diff or snapshot scope, amendment base, and exclusions. Otherwise, review the current spec as a snapshot: use the named root spec or the repository's configured location, defaulting to `SPEC.md`. Include its area files and explicitly scoped research and public decisions. Read linked supporting documents as needed under the semantic review contract; a link alone does not authorize editing that document.
+Preserve a caller's diff or snapshot scope, amendment base, and exclusions. Otherwise, review the current spec as a snapshot: use the named root spec or the repository's configured location. Without either, use the `specs/<focus-area>/SPEC.md` the request concerns, or a root `SPEC.md` in a repository that keeps one. When several specs fit and the request names none, ask which to review. Review each spec in scope as its own spec set. Include its area files and explicitly scoped research and public decisions. Read linked supporting documents as needed under the semantic review contract; a link alone does not authorize editing that document.
 
 Record the root spec, research directory, scope, mode, applicable repository rules, and any supplied reconstruction evidence. Check repository conventions against format invariants; report a conflict instead of silently changing the repository's layout or headings.
 
 ## 2. Check structure
 
-From the repository root, run:
+From the repository root, run the checker once for each spec in scope:
 
 ```sh
 uv run <review-spec-dir>/scripts/check_spec.py <path/to/SPEC.md>

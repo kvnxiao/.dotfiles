@@ -105,7 +105,7 @@ Name each requirement `REQ-<behavior-slug>`:
 - Use two to four kebab-case words that name the behavior, not its mechanism, and match the heading title.
 - Do not use ordinals or numeric segments, obligation verbs such as `must-`, library or product names, or the project's own name: `REQ-session-restore`, not `REQ-012` or `REQ-must-restore-redis`.
 - Add an area prefix only to tell siblings apart: `REQ-review-cancellation` beside `REQ-round-cancellation`.
-- Keep each slug unique across the spec and its area files, and distinct from plan task names.
+- Keep each slug unique across every spec in the repository, and distinct from plan task names. Before adding a slug, run `rg -n 'REQ-<slug>'` over every spec and choose another slug on a hit.
 
 Every amendment resolves to one of these operations. Do not add retirement ledgers, redirect tables, or rename notes to the spec.
 
@@ -117,7 +117,7 @@ Every amendment resolves to one of these operations. Do not add retirement ledge
 | Behavior defunct              | Retire the slug and delete its block and references.                          |
 | Slug contradicts its behavior | Rename it. Rename for a wrong name, never for tidiness.                       |
 
-After a retirement or rename, run `rg -i 'req-<old-slug>'` over the spec, its area files, and `.plans/`, and resolve every hit in the same change. Name `.plans/` explicitly: `rg` skips hidden directories. Never reuse a retired slug for different behavior.
+After a retirement or rename, run `rg -i 'req-<old-slug>'` over every spec in the repository, their area files, and `.plans/`, and resolve every hit in the same change, including links from specs that build on this one. Name `.plans/` explicitly: `rg` skips hidden directories. Never reuse a retired slug for different behavior.
 
 ## Normative language
 
@@ -127,15 +127,30 @@ Open the Conformance section with the clause, adapted to the spec:
 
 State obligations in plain present tense: "The command exits with status 3", not "The command should exit with status 3". Use uppercase SHOULD or MAY only for a real exception or option, and state its condition. A lowercase "should" or "may" in a requirement block leaves its force unclear; `review-spec` judges each one.
 
+## Location and focus areas
+
+Keep every spec in its own folder, `specs/<focus-area>/`. A focus area is a product capability that users can adopt, and that a team can approve and build, separately from the others. The folder has the root `SPEC.md`, which records that spec's `status`, and its area files when the spec outgrows one file. Research and public decisions are shared by all specs, by default in `docs/research/` and `docs/decisions.md`. List the specs in `specs/README.md` in dependency order, with one line on what each covers. An existing repository that keeps one spec at a root `SPEC.md` with area files in `specs/` keeps that layout until the user asks to reorganize it.
+
+Scope the first spec of a new project to the workflow the user requires from a first usable product, and name its folder for that scope, such as `specs/core/`. Give a capability that the first release does not need its own focus-area spec, which can stay `draft` while the first spec is approved and built. A capability added later also gets its own spec when users could adopt it separately; a change to an existing capability amends the spec that owns it.
+
+A spec that builds on another spec follows these rules:
+
+- State the dependency in Purpose and context, with a link to the other spec's root.
+- Add requirements, commands, and options. Do not restate or change a requirement of the other spec; amend the spec that owns it.
+- Refer to a requirement of another spec with a Markdown link to the file that defines it, such as `[REQ-session-restore](../core/sessions.md#req-session-restore--session-restore)`. The checker reports a bare ID that this spec does not define.
+- Do not link a spec to the specs that build on it, so it can be approved and implemented without them.
+
+Each requirement belongs to the spec whose focus area owns the behavior. When one block covers behavior of two focus areas, split it under the [identifier rules](#identifiers): the dominant behavior keeps the slug in its spec, and the separated behavior gets a new slug in the other.
+
 ## Size and spec sets
 
-Keep each spec file under 40 KB. That is about one 10,000-token tool output and about thirty minutes of reading, so one file fits one reading session for an agent or a human. When the core spec exceeds the budget, split it into a spec set:
+Keep each spec file under 40 KB. That is about one 10,000-token tool output and about thirty minutes of reading, so one file fits one reading session for an agent or a human. When a spec exceeds the budget, split it into a spec set inside its folder:
 
 - **Root `SPEC.md`:** purpose, functional and nonfunctional requirements overviews, non-goals, constraints, shared terms, high-level design, cross-area invariants, conformance, and an area index. The index lists each area file in prerequisite order with one line on what it covers and when to read it.
-- **Area files `specs/<area>.md`:** one per area of responsibility, drawn along state ownership: each requirement belongs to exactly one area. An area assumes only the root and the areas it lists in `depends-on`; the dependencies do not form a cycle. Terms that only one area uses live in that area.
+- **Area files `<area>.md` beside the root:** one per area of responsibility, drawn along state ownership: each requirement belongs to exactly one area. An area assumes only the root and the areas it lists in `depends-on`; the dependencies do not form a cycle. Terms that only one area uses live in that area.
 - **Transitional area:** current-state description, migration rules, and compatibility paths that end at a cutover go in one area, retired when the cutover completes. The rest of the set describes the intended end state.
 
-Split along areas of responsibility, never by section type. A spec under budget stays one file, with its diagrams inline.
+Split along areas of responsibility, never by section type. A spec under budget stays one file, with its diagrams inline. Area files divide one focus area; a second focus area gets its own spec.
 
 ## Diagrams
 
@@ -151,13 +166,13 @@ Start each spec file with YAML frontmatter:
 ```yaml
 ---
 status: draft # or approved; root SPEC.md only
-areas: [specs/sessions.md, specs/storage.md] # root of a spec set only
+areas: [sessions.md, storage.md] # root of a spec set only
 ---
 ```
 
 ```yaml
 ---
-spec: ../SPEC.md # area files only
+spec: SPEC.md # area files only
 depends-on: [sessions.md]
 ---
 ```

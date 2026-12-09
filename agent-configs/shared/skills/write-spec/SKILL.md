@@ -9,11 +9,11 @@ Before writing or delegating work, restore any brainstorm state from the convers
 
 Apply [documentation boundaries](references/document-boundaries.md) when writing the spec or supporting documents. Consult [public decisions](references/decisions.md) when selecting a direction; record qualifying settled conclusions within the authorized scope.
 
-This skill produces an approved spec: `SPEC.md`, area files when the spec outgrows one file, and the research behind its decisions. Use the shared [format](../review-spec/references/spec-format.md) and [reconciliation rules](../review-spec/references/reconciliation.md). Approval does not authorize planning or implementation; `plan-from-spec` plans an approved spec.
+This skill produces an approved spec: `specs/<focus-area>/SPEC.md`, area files beside it when the spec outgrows one file, and the research behind its decisions. Use the shared [format](../review-spec/references/spec-format.md) and [reconciliation rules](../review-spec/references/reconciliation.md). Approval does not authorize planning or implementation; `plan-from-spec` plans an approved spec.
 
 ## 1. Establish the baseline
 
-1. Read the repository's instructions for where specs and research live and for spec conventions. Unless they or the user name other locations, use `SPEC.md` at the repository root, area files in `specs/`, and research in `docs/research/`.
+1. Read the repository's instructions for where specs and research live and for spec conventions. Unless they or the user name other locations, use `specs/<focus-area>/SPEC.md` with its area files in the same folder, and research in `docs/research/`. Keep an existing repository's layout, including a root `SPEC.md` with area files in `specs/`.
 2. Treat decisions already settled in the conversation, such as a brainstorm's outcome, as constraints. Work only through what remains open.
 3. Select the mode:
 
@@ -24,7 +24,8 @@ This skill produces an approved spec: `SPEC.md`, area files when the spec outgro
 
    When the task is to discover the contract of existing software, use `reconstruct-spec`. Repository age and investigation size do not determine the skill: a cross-cutting amendment can require substantial research, and one undocumented subsystem can need reconstruction.
 
-4. For Amend, when the spec files are committed in Git, note the current commit (`git rev-parse HEAD`) in the session as the amendment base for section 4's review. Read the root spec, the affected area files, and relevant source and tests. Compare current behavior, intended guarantees, and the requested change under the shared reconciliation rules. Include compatibility obligations and related invariants, even when the implementation changed first. Map the request to affected requirement IDs and classify it:
+4. Select the spec under the format's [location and focus-area rules](../review-spec/references/spec-format.md#location-and-focus-areas). When the selected spec already exists, switch to Amend. In a repository that keeps a root `SPEC.md`, ask the user before starting a focus-area spec beside it.
+5. For Amend, when the spec files are committed in Git, note the current commit (`git rev-parse HEAD`) in the session as the amendment base for section 4's review. Read the root spec, the affected area files, and relevant source and tests. Compare current behavior, intended guarantees, and the requested change under the shared reconciliation rules. Include compatibility obligations and related invariants, even when the implementation changed first. Map the request to affected requirement IDs and classify it:
 
    | Finding                                                                                 | Action                                                  |
    | --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -52,7 +53,7 @@ If online research is unavailable, report the gap and defer the decisions that n
 
 ## 3. Settle the decisions
 
-Use `brainstorm` for every decision round, including proposed new and retired requirements and content that sits on the spec–plan boundary in [spec-format.md](../review-spec/references/spec-format.md#spec-or-plan). Apply the shared reconciliation rules to evidence conflicts and code-first amendments. Assess readiness under [Approval readiness](../review-spec/references/spec-format.md#approval-readiness); do not substitute completed implementation tests for settled design decisions. When no decision remains, include scope, invariants, requirements by area, failure behavior, security, and explicit deferrals in the consolidated design. Follow brainstorm's conclusion rule before writing; reuse confirmation already obtained for that design rather than asking again.
+Use `brainstorm` for every decision round, including proposed new and retired requirements and content that sits on the spec–plan boundary in [spec-format.md](../review-spec/references/spec-format.md#spec-or-plan). Settle which capabilities the spec covers before detailing its requirements, and present the capabilities left to other focus-area specs as explicit deferrals. Apply the shared reconciliation rules to evidence conflicts and code-first amendments. Assess readiness under [Approval readiness](../review-spec/references/spec-format.md#approval-readiness); do not substitute completed implementation tests for settled design decisions. When no decision remains, include scope, invariants, requirements by area, failure behavior, security, and explicit deferrals in the consolidated design. Follow brainstorm's conclusion rule before writing; reuse confirmation already obtained for that design rather than asking again.
 
 ## 4. Write the spec
 

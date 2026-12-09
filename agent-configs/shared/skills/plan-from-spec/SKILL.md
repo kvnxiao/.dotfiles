@@ -13,7 +13,7 @@ This skill writes a plan set that implementer sessions can execute without the c
 
 ## 1. Establish the baseline
 
-1. Find the spec, using the first that applies: a path the user names, a location in the repository's instructions, or `SPEC.md` at the repository root. Read the root and every area file the requested scope touches.
+1. Find the spec, using the first that applies: a path the user names, a location in the repository's instructions, the `specs/<focus-area>/SPEC.md` the request concerns, or `SPEC.md` at the repository root. When several focus-area specs fit the request, ask which one to plan; each spec gets its own plan set. Read the root and every area file the requested scope touches, and the requirements it links in the specs it builds on.
 2. Act on the spec's state:
 
    | State                                       | Action               |
