@@ -195,7 +195,14 @@
     "claude-opus-5-5": {
       "autoCompactWindow": 600000
     },
-    "claude-fable-5-1": {
+    "claude-fable-5-2": {
+      "autoCompactWindow": 600000,
+      "effortLevel": "xhigh"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 600000
+    },
+    "claude-haiku-5-5": {
       "autoCompactWindow": 600000
     }
   },
