@@ -7,7 +7,7 @@ if status is-interactive
     command codex $options $argv
   end
 
-  set -l ASTRA_MODEL gpt-6.2-astra
+  set -l ASTRA_MODEL gpt-6.3-astra
   set -l SOL_MODEL gpt-6.2-sol
   set -l LUNA_MODEL gpt-6-luna
   set -l EFFORT_NAMES '' high med low
