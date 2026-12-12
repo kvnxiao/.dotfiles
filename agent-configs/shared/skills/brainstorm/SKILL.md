@@ -27,15 +27,20 @@ In each continuation summary, record:
 
 - Whether brainstorming is active, awaiting final confirmation, or concluded. Awaiting final confirmation still has the active write boundary.
 - Settled decisions, unresolved questions, their numbers, and the highest issued question number.
+- Each pending question's option letters, meanings and recommendation. For example, “Q3 collision — A skip (recommended), B overwrite, C save a copy.”
 - Pending deliverables and the scope of existing authorization.
 
 After resuming or compaction, restore this state and reread this boundary before invoking downstream skills. Do not infer conclusion from a new turn or a summary of settled decisions.
 
 ## Decision rounds
 
-Work the tree in **rounds**. The **frontier** is every decision you can present to the user now without guessing. A decision waiting on an open question stays off the frontier. Ask the whole frontier in one round. Offer 2–4 genuinely different options with their trade-offs, and mark your recommendation. Make at least one option unconventional. Then wait for the user's answers.
+Work the tree in **rounds**. The **frontier** is every decision you can present to the user now without guessing. Defer a question if any answer to another open question could change its relevance, options, recommendation or material trade-offs. If two choices depend on each other, offer viable combinations together.
+
+Ask the whole frontier in one round. Offer 2–4 genuinely different options with their trade-offs, and mark your recommendation. Make at least one option unconventional. Then wait for the user's answers.
 
 Number questions in one consecutive sequence across the entire conversation, starting at 1. Assign each new question the next unused number, including follow-up questions. Never restart numbering when the frontier changes or a new round begins. For example, after questions 1–3, number the next frontier's questions 4–6. Keep the original numbers when referring to earlier questions. Preserve the highest issued number in continuation summaries and resume from the next number.
+
+When plausible interpretations produce different behavior, ask which outcome the user wants in one concrete case that distinguishes them. For example, if one editor renames a file offline and another edits its contents online, should sync apply both changes or flag a conflict?
 
 Start every round, including the first, with a brief summary before the questions:
 
@@ -47,7 +52,7 @@ Distinguish settled constraints from priorities you are proposing. When the fron
 
 Keep shared reasoning in the round summary. State each question directly. For an unusual or complex decision, explain the relevant context before the options. Use connected paragraphs, a concrete example, or a small diagram when it helps explain the consequences. Make relevant assumptions and uncertainty explicit. Vary the depth with the decision, including within option descriptions; keep straightforward choices brief and avoid repeating context already explained.
 
-Put each option's benefit and cost in clear, complete sentences beneath its bold label. Always put the recommended option first and mark it `(Recommended)`. Put ➡️ after its option letter and before its title so all option letters align. Explain why it fits the round's priorities in its description. Add a separate recommendation sentence only when it contributes reasoning not already stated.
+Put each option's benefit and cost in clear, complete sentences beneath its bold label. Always put the recommended option first and mark it `(Recommended)`. Put ➡️ after its option letter and before its title so all option letters align. Explain why it fits the round's priorities in its description. When priorities compete, say what would change your recommendation. For example, “I’d choose B if every concurrent edit needs review.” Add a separate recommendation sentence only when it contributes reasoning not already stated.
 
 Format options as one Markdown bulleted list with a blank line before the list and between items. Use a hard line break after each bold option label. Indent every continuation line and additional paragraph by two spaces to keep the explanation inside its list item. Use list indentation instead of tabs or padding characters for alignment. Format each round like this, repeating question and option blocks as needed:
 
@@ -70,8 +75,16 @@ Format options as one Markdown bulleted list with a blank line before the list a
 
 Diverge before you converge: widen the option space instead of defending each recommendation. Once the user picks a direction, build on top of that to generate the next options _inside_ it.
 
-Each round of answers reshapes the tree. The decisions picked may push the frontier outward and unblock questions that depended on them, or close questions that are no longer relevant. Recompute the frontier, then ask the next round. A question whose answer depends on another open question is deferred to a _later_ round, not the current one.
+Apply option letters and “go with recommended” only to choices already shown. Honor exceptions such as “use the recommendations, but pick 4B.” Recover missing options from context or clarify only the ambiguous answer.
+
+After each round or new finding, drop obsolete questions and reopen only invalidated decisions. Surface conflicting answers for the user to resolve. Recompute the frontier and ask the next round. For example, switching to local-only storage rules out cloud sync and may require a new recovery choice. Preserve an unrelated export format.
+
+When discussion stalls, show a comparison in chat or run an isolated experiment under the research rules above. For example, show the same fields in both layouts before asking again.
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, web search, installed tools), dispatch a sub-agent rather than asking the user. Always wait for the sub-agent to finish before asking the rest of the frontier in the current round, as the exploration may reveal information that affects the option space and recommendations. The _decisions_ are always the user's - put each to them and wait.
 
-When every open branch has been visited and nothing remains silently assumed, present the settled tree as the consolidated design and follow [Brainstorming boundary and conclusion](#brainstorming-boundary-and-conclusion).
+If research cannot establish a necessary fact, report the gap and keep dependent decisions open.
+
+Before presenting the consolidated design, test it against a plausible case where it could miss the user's goal. Consider failure and recovery, conflicting goals, boundaries, scale and interactions between decisions. Investigate missing facts under the same delegation rule. Ask only about genuine unresolved choices.
+
+When every open branch has been visited and nothing remains silently assumed, present the settled tree with the scenarios and outcomes that define the agreed behavior. Follow [Brainstorming boundary and conclusion](#brainstorming-boundary-and-conclusion).

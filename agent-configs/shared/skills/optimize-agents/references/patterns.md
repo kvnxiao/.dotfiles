@@ -26,7 +26,7 @@ Each pattern names its signal, an analyzer section or a cue to look for, and the
 
 ## Records and retrieval
 
-- **Records without a reader.** Signal: a record field from step 4 with no reading step or person, or one its reader could derive from other state, such as PR status, labels, or files present. Reconstruction: drop fields and records that no later step or human reads, give each kind of record one home, and keep history separate from current state. A human reader counts; ask the user.
+- **Records without a reader.** Signal: a field from step 4 with no reader or one every reader can reconstruct when needed. Verify that a replacement preserves the fact at the time the reader needs it. For example, current spec text cannot prove which version a user approved. Reconstruction: drop fields and records that no later step or human reads, give each kind of record one home, and keep history separate from current state. A human reader counts; ask the user.
 - **Writes more often than reads.** Signal: a record rewritten at every transition while readers read it only when work resumes or ends. Reconstruction: write it at the points a reader needs it.
 - **Lookups for facts in context.** Signal: steps that search transcripts, logs, or settings for a fact the host already gives the model, such as its model name, the date, or the working directory. Reconstruction: take the fact from context.
 - **Broad retrieval.** Signal: list or search commands where a recorded pointer exists, fetching every comment or page, cloning a repository to read it. Reconstruction: a targeted query with explicit fields, or a fetch by the recorded ID.

@@ -30,7 +30,7 @@ A request to implement authorizes edits within the plan's scope; commits, pushes
    uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug> --status
    ```
 
-   If the script cannot run, print its stderr and stop. If it reports errors in the spec or its area files, including an unapproved spec, return `Needs spec`. If it reports errors only in the plan files, including a missing or mismatched `spec-baseline`, return `Needs plan`. Never update the baseline here to bypass reconciliation.
+   If the script cannot run, print its stderr and stop. Return `Needs spec` for errors in the spec, its areas or any cited dependency. Return `Needs plan` only when all errors concern the plans or state files, including missing task state or a changed `spec-baseline`. A change in any cited spec can invalidate that baseline. Leave reconciliation to `plan-from-spec`.
 
 4. Select the next plan with an unfinished task or a pending review within the requested scope. A named child must still wait for its dependencies' tasks and reviews. When all its tasks are done but its review is pending, resume section 3 directly. Recheck a recorded blocker before retrying a blocked task; keep it blocked until the cause is resolved. Resume at the plan's first unfinished task, inspecting any partial edits before continuing.
 
@@ -41,7 +41,7 @@ Complete the implementation and acceptance checks assigned by the plan. Missing 
 Run one plan at a time, and give all of its unfinished tasks to one implementer, which runs them in order. Tasks in the same plan share files and context, so a new implementer for each task would reread the same instructions, plan, spec, and code.
 
 1. Select the plan's unfinished tasks that come before the first task whose recorded blocker is unresolved; the tasks after a blocked task depend on it. If no task is selected, return `Blocked`. Otherwise, set the selected tasks to `in-progress` and the plan's review to `pending` in its [state file](../plan-from-spec/references/plan-format.md#state-file).
-2. Run the selected tasks under [implementer.md](references/implementer.md). For a plan with a few small tasks, or a host without an `implementer` agent, follow that contract's steps inline. Otherwise, start one `implementer` with the plan path, the selected task IDs in order, the spec path, and the `discovered` entries of this plan and the plans it is blocked by.
+2. Run the selected tasks under [implementer.md](references/implementer.md). For a plan with a few small tasks, follow that contract's steps inline. Otherwise, assign one `implementer` the plan path, selected task IDs in order, spec path and `discovered` entries from this plan and its prerequisites. If the named profile is missing, give a general-purpose subagent the same contract and assignment.
 3. When the implementer returns, update `discovered` with what a later task needs, consolidating overlapping or obsolete instructions under the state-file rules. Then process each task's outcome in order with the table below, and keep a task incomplete until it returns Done and passes coordinator validation. The implementer stops at the first task it cannot finish:
 
    - To resume the stopped task, continue the same implementer with the answer when the host supports it, so it keeps its context. Otherwise, start a new implementer with the remaining tasks and the updated `discovered` entries.

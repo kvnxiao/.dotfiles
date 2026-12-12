@@ -24,14 +24,16 @@ out-of-scope: [REQ-legacy-import] # requirements no plan covers
 ---
 ```
 
-Record `spec-baseline` only after reconciling the plan with the approved spec. The checker fingerprints the root spec and every declared area file, normalizing line endings. Any text change requires reconciliation; a wording-only change can preserve all tasks and review results. A missing or mismatched baseline prevents a ready plan from running. Never refresh it merely to clear a checker error.
+Record `spec-baseline` only after reconciling the plan with the approved spec. The fingerprint is a SHA-256 digest of the spec and its declared areas with line endings normalized. When a requirement link points to another spec on disk, the checker includes that entire spec, all its areas and its own dependencies. This covers shared constraints outside the cited block. Only requirements from the plan's own spec count toward coverage. Never list a planned requirement in `out-of-scope`.
+
+Reconcile changes even when IDs stay the same. If the previous digest omitted linked specs, reconcile the plan once before resuming. Specs without such links use the same fingerprint as before. Preserve valid completed tasks and review results. A missing or mismatched baseline prevents a ready plan from running. Never refresh it merely to clear a checker error.
 
 The root plan has these sections:
 
 - **Outcome and scope:** the observable result when every plan is done, the requirement IDs in scope, and the reason for each `out-of-scope` requirement.
 - **Shared decisions:** what every child plan builds on, fixed before any of them runs: interfaces between slices, module boundaries, and persisted formats the spec leaves open. Cite the requirements each shared mechanism serves. When introducing additional complexity, explain why a simpler approach is insufficient; do not invent rejected alternatives for routine permitted choices. Write a multi-step lifecycle as a state table.
 - **Coverage:** a `Requirement | Owner | Contributors` table. Exactly one plan owns each requirement's full check; contributors implement parts of it. Leave invariants out: every task reads them, and review checks them.
-- **Plans:** a `Plan | Outcome | Blocked by | Parallel-safe` table in execution order, with each plan linked. `check_spec.py --status` picks the next task or pending plan review in this order. Dependencies remain blocked until the prerequisite's tasks and review are done.
+- **Plans:** a `Plan | Outcome | Blocked by | Parallel-safe` table in execution order, with each child linked exactly once in the first column. `check_spec.py --status` picks the next task or pending plan review in this order. Dependencies remain blocked until the prerequisite's tasks and review are done.
 - **Definition of done:** the checks every plan meets, stated once: formatter, linter, tests, and `review-changes`. Assign requirement-specific integration, performance, and deployment checks to their owning tasks or the relevant completion criteria. Record their required outcomes before execution; passing them is a completion condition, not a prerequisite for approving the spec or plan. Update documentation only where the changed reader-facing information belongs; do not require a README edit or public record of test results for every plan.
 
 ## Child plan
@@ -65,7 +67,7 @@ For example, a task in a TypeScript repository:
 ```
 
 - Give tasks IDs `T1`, `T2`, … that stay fixed; a new task takes the next unused number, and no task is renumbered.
-- Cite requirement IDs; never copy requirement text or the implementer contract's mandatory reading steps into each task.
+- Cite at least one ID from this plan set's own spec in every task. Keep the requirement text in the spec and the reading procedure in the implementer contract.
 - Give each validate step its working directory, the repository's command, and the expected result.
 - Leave out the failing check when the task has no natural one, such as wiring or configuration.
 - Write an investigation task only when a specific uncertainty affects the approach. Name the question, a bounded experiment, and the result that unblocks dependent tasks. Do not require a complete feature prototype before planning defined behavior. Optional prototyping can inform the approach; distinguish it from required implementation and acceptance work.
@@ -98,6 +100,8 @@ discovered:
 ```
 
 A task is `todo`, `in-progress`, `blocked`, or `done`. `review` is `pending` or `done`; a missing value means `pending`. A plan is complete only when every task and its review are done.
+
+A ready plan set requires one state file per child and one status per task. Use unique keys in all frontmatter and state files.
 
 `plan-from-spec` creates state files, adds new tasks as `todo`, removes deleted task entries, and resets review to `pending` for affected plans. `implement-spec-plan` records task execution, review completion, and `discovered`. Before changing a plan's implementation, reset its review to `pending`. Record `review: done` only after the plan's Definition of done and final review pass.
 

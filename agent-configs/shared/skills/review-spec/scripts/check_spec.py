@@ -16,6 +16,7 @@ import sys
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import unquote
 
 BUDGET_BYTES = 40 * 1024
 SPEC_STATUSES = ("draft", "approved")
@@ -29,7 +30,9 @@ REQ_HEADING = re.compile(
     r"^(#{3,4})\s+(REQ-[^\s\u2013\u2014:]+)\s*(?:[\u2013\u2014:-]+\s*)?(.*?)(?:\s+#+)?\s*$"
 )
 SLUG = re.compile(r"^REQ-[a-z0-9]+(?:-[a-z0-9]+)*$")
-REQ_REF = re.compile(r"(?<![\w/#-])REQ-[a-z0-9]+(?:-[a-z0-9]+)*")
+REQ_REF = re.compile(r"(?<![\w/#-])REQ-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
+URL = re.compile(r"\b[a-zA-Z][\w+.-]*://[^\s<>]+")
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 LINK = re.compile(r"\[([^\]]*)\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
 SCENARIOS = re.compile(r"^\s*\*\*Scenarios?:\*\*", re.IGNORECASE)
@@ -84,6 +87,7 @@ class Plan:
     requirements: list[str]
     state: dict[str, str]
     review: str
+    listed: bool
 
 
 def display(path: Path) -> str:
@@ -116,7 +120,7 @@ def parse_yaml_subset(lines: list[str]) -> dict[str, Value]:
     """Parse the YAML subset that specs, plans, and state files use.
 
     - Supports scalars, inline or block lists, one-level mappings, block scalars, and comments.
-    - Raises FrontmatterError for a top-level line that is not `key: value`.
+    - Raises FrontmatterError for duplicate keys and unsupported top-level lines.
     """
     result: dict[str, Value] = {}
     index = 0
@@ -128,7 +132,9 @@ def parse_yaml_subset(lines: list[str]) -> dict[str, Value]:
         if line[0].isspace() or ":" not in line:
             raise FrontmatterError(f"unsupported line: {line.strip()}")
         key, _, rest = line.partition(":")
-        key = key.strip()
+        key = strip_scalar(key)
+        if key in result:
+            raise FrontmatterError(f"duplicate key {key}")
         rest = rest.strip()
         if rest.startswith("#"):
             rest = ""
@@ -160,7 +166,10 @@ def parse_yaml_subset(lines: list[str]) -> dict[str, Value]:
             mapping: dict[str, str] = {}
             for item in nested:
                 sub_key, _, sub_value = item.partition(":")
-                mapping[sub_key.strip()] = strip_scalar(sub_value)
+                sub_key = strip_scalar(sub_key)
+                if sub_key in mapping:
+                    raise FrontmatterError(f"duplicate key {key}.{sub_key}")
+                mapping[sub_key] = strip_scalar(sub_value)
             result[key] = mapping
         else:
             result[key] = ""
@@ -198,6 +207,8 @@ def content_lines(doc: Doc) -> Iterator[tuple[int, str]]:
                 fence = ""
                 continue
         if not fence:
+            if "](" in line:
+                line = CODE_SPAN.sub(lambda m: "" if "](" in m[0] else m[0], line)
             yield index + 1, line
 
 
@@ -279,7 +290,7 @@ def extract_requirements(doc: Doc, report: Report) -> list[Requirement]:
 
 
 def external_spans(line: str, doc: Doc, internal: set[Path]) -> list[tuple[int, int]]:
-    spans: list[tuple[int, int]] = []
+    spans = [url.span() for url in URL.finditer(line)]
     for link in LINK.finditer(line):
         target = link.group(2)
         if target.startswith("#"):
@@ -408,6 +419,98 @@ def check_spec_set(docs: list[Doc], report: Report) -> list[Requirement]:
     return requirements
 
 
+def requirement_anchors(slug: str, heading: str) -> set[str]:
+    anchor = re.sub(r"[^\w -]", "", heading.strip("# ").lower()).replace(" ", "-")
+    return {"", slug.lower(), anchor}
+
+
+def requirement_links(docs: list[Doc], report: Report) -> Iterator[tuple[Doc, int, str, str]]:
+    internal = {doc.path.resolve() for doc in docs}
+    for doc in docs:
+        for number, line in content_lines(doc):
+            for link in LINK.finditer(line):
+                label, target = link.groups()
+                if re.match(r"^(?:[a-zA-Z][\w+.-]*:|//)", target):
+                    continue
+                local = unquote(target.partition("#")[0])
+                slug = label.strip("` ")
+                if SLUG.fullmatch(slug):
+                    yield doc, number, slug, target
+                elif (
+                    local
+                    and re.search(r"\bREQ-", label, re.IGNORECASE)
+                    and resolve(doc.path, local) not in internal
+                ):
+                    report.error(doc.path, number, f"invalid requirement link label {label}")
+
+
+def dependency_docs(docs: list[Doc], requirements: list[Requirement], report: Report) -> list[Doc]:
+    if not docs:
+        return []
+    root = docs[0].path.resolve()
+    sets = {root: docs}
+    owners = {doc.path.resolve(): root for doc in docs}
+    definitions = {req.slug: req for req in requirements}
+    pending = [root]
+    graph: dict[Path, list[Path]] = {}
+    for source in pending:
+        graph[source] = []
+        for doc, number, slug, target in requirement_links(sets[source], report):
+            local, _, fragment = target.partition("#")
+            path = resolve(doc.path, unquote(local)) if local else doc.path.resolve()
+            if path not in owners:
+                if not path.is_file():
+                    report.error(doc.path, number, f"cannot resolve {slug} at {target}")
+                    continue
+                citation = load_or_report(path, report)
+                if not citation:
+                    report.error(doc.path, number, f"cannot resolve {slug} at {target}")
+                    continue
+                ref = citation.meta.get("spec")
+                parent = resolve(path, ref) if isinstance(ref, str) else path
+                if parent not in sets:
+                    group = load_spec_set(parent, report)
+                    sets[parent] = group
+                    pending.append(parent)
+                    for member in group:
+                        owners[member.path.resolve()] = parent
+                    for req in check_spec_set(group, report):
+                        first = definitions.setdefault(req.slug, req)
+                        if first is not req:
+                            report.error(
+                                req.path,
+                                req.line,
+                                f"{req.slug} is already defined at {display(first.path)}:{first.line}",
+                            )
+            owner = owners.get(path)
+            req = definitions.get(slug)
+            if not owner or not req or req.path.resolve() != path:
+                report.error(
+                    doc.path, number, f"{target} does not define {slug} in a declared spec file"
+                )
+                continue
+            if fragment:
+                defining_doc = next(d for d in sets[owner] if d.path.resolve() == path)
+                if unquote(fragment) not in requirement_anchors(
+                    slug, defining_doc.lines[req.line - 1]
+                ):
+                    report.error(doc.path, number, f"{target} does not point to {slug}")
+            if owner == source:
+                continue
+            graph[source].append(owner)
+            if (
+                sets[source][0].meta.get("status") == "approved"
+                and sets[owner][0].meta.get("status") != "approved"
+            ):
+                report.error(
+                    doc.path, number, f"{slug} needs an approved upstream spec at {display(owner)}"
+                )
+    cycle = find_cycle(graph)
+    if cycle:
+        report.error(cycle[0], 1, "spec dependency cycle: " + " -> ".join(map(display, cycle)))
+    return [doc for parent in pending[1:] for doc in sets[parent]]
+
+
 def check_open_questions(doc: Doc, report: Report) -> None:
     section_line = 0
     for number, line in content_lines(doc):
@@ -481,7 +584,12 @@ def load_state(path: Path, report: Report) -> tuple[dict[str, str], str]:
 
 
 def load_plans(
-    plans_dir: Path, spec_docs: list[Doc], slugs: set[str], report: Report
+    plans_dir: Path,
+    spec_docs: list[Doc],
+    slugs: set[str],
+    report: Report,
+    *,
+    baseline: str | None = None,
 ) -> tuple[Doc | None, list[Plan]]:
     root_path = plans_dir / "README.md"
     if not root_path.is_file():
@@ -496,13 +604,15 @@ def load_plans(
         report.error(root.path, 1, f"frontmatter spec must point to {display(spec_root)}")
     if root.meta.get("status") not in PLAN_STATUSES:
         report.error(root.path, 1, f"frontmatter status must be one of {', '.join(PLAN_STATUSES)}")
-    if root.meta.get("spec-baseline") != spec_fingerprint(spec_docs):
+    readiness_issue = report.error if root.meta.get("status") == "ready" else report.warn
+    if baseline is None:
+        local = [req for doc in spec_docs for req in extract_requirements(doc, report)]
+        baseline = spec_fingerprint(spec_docs + dependency_docs(spec_docs, local, report))
+    if root.meta.get("spec-baseline") != baseline:
         message = "spec-baseline is missing or differs from the spec; reconcile the plan set with plan-from-spec before recording a new baseline"
-        if root.meta.get("status") == "ready":
-            report.error(root.path, 1, message)
-        else:
-            report.warn(root.path, 1, message)
-    for slug in as_list(root.meta.get("out-of-scope")):
+        readiness_issue(root.path, 1, message)
+    excluded = set(as_list(root.meta.get("out-of-scope")))
+    for slug in sorted(excluded):
         if slug not in slugs:
             report.error(root.path, 1, f"out-of-scope lists {slug}, which the spec does not define")
     paths = sorted(
@@ -513,6 +623,12 @@ def load_plans(
     children = {path.resolve() for path in paths}
     plan_paths = children | {root_path.resolve()}
     internal = plan_paths | {doc.path.resolve() for doc in spec_docs}
+    spec_targets = {
+        (doc.path.resolve(), match[2]): requirement_anchors(match[2], line)
+        for doc in spec_docs
+        for _, line in content_lines(doc)
+        if (match := REQ_HEADING.match(line)) and match[2] in slugs
+    }
     order: dict[Path, int] = {}
     in_plans_section = False
     for number, line in content_lines(root):
@@ -533,12 +649,14 @@ def load_plans(
                         f"Plans links {local}, which is not a child plan in this set",
                     )
                 else:
-                    order.setdefault(target, len(order))
+                    if target in order:
+                        report.error(root.path, number, f"Plans lists {local} twice")
+                    order[target] = len(order)
         for ref in undefined_refs(line, root, internal, slugs):
             report.error(root.path, number, f"{ref} is not defined in the spec")
     for path in paths:
         if path.resolve() not in order:
-            report.warn(root.path, 1, f"the ## Plans section does not link {display(path)}")
+            readiness_issue(root.path, 1, f"the ## Plans section does not link {display(path)}")
     paths.sort(key=lambda path: order.get(path.resolve(), len(order)))
     plans: list[Plan] = []
     for path in paths:
@@ -561,15 +679,23 @@ def load_plans(
         blocked_by: list[Path] = []
         for entry in as_list(meta.get("blocked-by")):
             target = resolve(doc.path, entry)
-            if target not in children:
-                report.error(doc.path, 1, f"blocked-by {entry} is not a child plan in this set")
+            if target not in children or (path.resolve() in order and target not in order):
+                report.error(
+                    doc.path, 1, f"blocked-by {entry} is not a listed child plan in this set"
+                )
             else:
                 blocked_by.append(target)
-        tasks = check_tasks(doc, internal, slugs, report)
+        listed = path.resolve() in order
+        tasks = check_tasks(
+            doc, internal, spec_targets, slugs, excluded if listed else set(), report
+        )
         state_file = plans_dir / ".state" / doc.path.relative_to(plans_dir).with_suffix(".yaml")
         state, review = load_state(state_file, report)
         if not state_file.is_file():
-            report.warn(doc.path, 1, f"no state file at {display(state_file)}")
+            readiness_issue(doc.path, 1, f"no state file at {display(state_file)}")
+        else:
+            for missing in sorted(set(tasks) - state.keys()):
+                readiness_issue(state_file, 1, f"missing state for task {missing}")
         for task, status in state.items():
             if task not in tasks:
                 report.error(state_file, 1, f"task {task} does not exist in {doc.path.name}")
@@ -579,11 +705,18 @@ def load_plans(
                 )
         if review == "done" and any(state.get(task) != "done" for task in tasks):
             report.error(state_file, 1, "review cannot be done while tasks are unfinished")
-        plans.append(Plan(doc, tasks, blocked_by, requirements, state, review))
+        plans.append(Plan(doc, tasks, blocked_by, requirements, state, review, listed))
     return root, plans
 
 
-def check_tasks(doc: Doc, internal: set[Path], slugs: set[str], report: Report) -> list[str]:
+def check_tasks(
+    doc: Doc,
+    internal: set[Path],
+    spec_targets: dict[tuple[Path, str], set[str]],
+    slugs: set[str],
+    excluded: set[str],
+    report: Report,
+) -> list[str]:
     tasks: list[str] = []
     uncited: list[tuple[str, int]] = []
     current: tuple[str, int] | None = None
@@ -599,14 +732,31 @@ def check_tasks(doc: Doc, internal: set[Path], slugs: set[str], report: Report) 
             uncited.append(current)
         elif other and len(other.group(1)) <= 3:
             current = None
-        if current in uncited and TASK_REQUIREMENTS.match(line) and REQ_REF.search(line):
-            uncited.remove(current)
+        if current and TASK_REQUIREMENTS.match(line):
+            cited = set(REQ_REF.findall(URL.sub(" ", LINK.sub(" ", line)))) & slugs
+            for link in LINK.finditer(line):
+                label, target = link.groups()
+                local, _, fragment = target.partition("#")
+                if not local or "://" in target:
+                    continue
+                path = resolve(doc.path, unquote(local))
+                for slug in REQ_REF.findall(URL.sub(" ", label)):
+                    if unquote(fragment) in spec_targets.get((path, slug), set()):
+                        cited.add(slug)
+            if cited and current in uncited:
+                uncited.remove(current)
+            for slug in sorted(cited & excluded):
+                report.error(doc.path, number, f"{slug} is both planned and out-of-scope")
         for ref in undefined_refs(line, doc, internal, slugs):
             report.error(doc.path, number, f"{ref} is not defined in the spec")
     if not tasks:
         report.error(doc.path, 1, "plan has no task headings such as ### T1 - <title>")
     for task, number in uncited:
-        report.error(doc.path, number, f"task {task} has no **Requirements:** line with an ID")
+        report.error(
+            doc.path,
+            number,
+            f"task {task} needs a **Requirements:** line with an ID from this spec",
+        )
     return tasks
 
 
@@ -616,8 +766,11 @@ def check_plan_set(root: Doc, plans: list[Plan], coverable: list[str], report: R
     if cycle:
         names = " -> ".join(display(path) for path in cycle)
         report.error(cycle[0], 1, f"blocked-by forms a cycle: {names}")
-    covered = {slug for plan in plans for slug in plan.requirements}
-    covered.update(as_list(root.meta.get("out-of-scope")))
+    covered = {slug for plan in plans if plan.listed for slug in plan.requirements}
+    excluded = set(as_list(root.meta.get("out-of-scope")))
+    for slug in sorted(covered & excluded):
+        report.error(root.path, 1, f"{slug} is both planned and out-of-scope")
+    covered.update(excluded)
     uncovered = [slug for slug in coverable if slug not in covered]
     if uncovered:
         report.warn(
@@ -641,6 +794,7 @@ def print_status(root: Doc, plans: list[Plan]) -> None:
         root.path.parent.name,
     )
     print(f"{title} ({root.meta.get('status', 'draft')})")
+    plans = [plan for plan in plans if plan.listed]
     by_path = {plan.doc.path.resolve(): plan for plan in plans}
     next_task = ""
     for plan in plans:
@@ -707,6 +861,8 @@ def main() -> int:
     report = Report()
     docs = load_spec_set(args.spec, report)
     requirements = check_spec_set(docs, report)
+    upstream = dependency_docs(docs, requirements, report)
+    baseline = spec_fingerprint(docs + upstream)
     research = args.research
     if research is None:
         for directory in (args.spec.resolve().parent, *args.spec.resolve().parents):
@@ -723,7 +879,7 @@ def main() -> int:
     if args.plans and docs:
         if docs[0].meta.get("status") != "approved":
             report.error(docs[0].path, 1, "plans need an approved spec")
-        root, plans = load_plans(args.plans, docs, slugs, report)
+        root, plans = load_plans(args.plans, docs, slugs, report, baseline=baseline)
         if root is not None:
             coverable = [r.slug for r in requirements if not r.invariant]
             check_plan_set(root, plans, coverable, report)
@@ -734,7 +890,7 @@ def main() -> int:
                 f"{requirement.slug}  {display(requirement.path)}:{requirement.line}  {requirement.title}{flag}"
             )
     if args.fingerprint and docs and not report.errors:
-        print(f"spec-baseline: {spec_fingerprint(docs)}")
+        print(f"spec-baseline: {baseline}")
     if args.status and root is not None and not report.errors:
         print_status(root, plans)
     for line in [*report.errors, *report.warnings]:

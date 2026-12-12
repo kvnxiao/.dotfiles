@@ -409,6 +409,23 @@ class Agent:
     meta: Meta
 
 
+def codex_enabled(settings: Meta, name: str, path: Path) -> bool:
+    if settings.get("include_instructions") is False:
+        return False
+    rules = settings.get("config")
+    if isinstance(rules, list):
+        for rule in reversed(rules):
+            entry = table(rule)
+            target = entry.get("path")
+            if entry.get("name") == name or (
+                isinstance(target, str)
+                and Path(target).is_absolute()
+                and Path(target).resolve() == path.resolve()
+            ):
+                return entry.get("enabled") is not False
+    return True
+
+
 class Analysis:
     def __init__(self, root: Path, only: list[str], exclude: list[str]) -> None:
         self.root = root.resolve()
@@ -426,6 +443,7 @@ class Analysis:
         self.max_rows = MAX_ROWS
         self.skills: dict[Path, Skill] = {}
         self.agents: list[Agent] = []
+        self.agent_sources: set[Path] = set()
         self.repo_context: list[Path] = []
         self.repo_scripts: list[Path] = []
         self.gemini_names = ["GEMINI.md"]
@@ -488,10 +506,22 @@ class Analysis:
                     self.repo_context.append(p)
                 if f == "SKILL.md":
                     self.add_skill(p)
-                if base.name == "agents" and f.endswith(".md") and ".agents" not in p.parts:
-                    self.add_md_agent(p, "gemini" if ".gemini" in p.parts else "claude")
-                if base.name == "agents" and f.endswith(".toml"):
-                    self.add_codex_agent(p)
+                directory = (
+                    base.parent if f == "agent.md" and base.parent.name == "agents" else base
+                )
+                if directory.name == "agents" and p.suffix in {".md", ".toml"}:
+                    self.agent_sources.add(p.resolve())
+                    parent = directory.parent
+                    if parent.name == ".codex" and p.suffix == ".toml":
+                        self.add_codex_agent(p)
+                    elif p.suffix == ".md":
+                        if base == directory and parent.name in {".claude", ".gemini"}:
+                            self.add_md_agent(p, parent.name[1:])
+                        elif parent.name in {".agents", ".agent"} or parent.parts[-2:] == (
+                            ".gemini",
+                            "config",
+                        ):
+                            self.add_md_agent(p, "antigravity")
                 if base.name == ".codex-plugin" and f == "plugin.json":
                     self.codex_plugins.append(base.parent.resolve())
                 if (
@@ -736,7 +766,7 @@ class Analysis:
             )
         agents: dict[str, Agent] = {}
         for root in (HOME / ".claude/agents", self.root / ".claude/agents"):
-            for p in sorted(walk_files(root, ".md", recurse=False)):
+            for p in agent_files(root, host):
                 agent = self.add_md_agent(p, host)
                 if agent:
                     agents[agent.name] = agent
@@ -772,7 +802,10 @@ class Analysis:
             if isinstance(max_value, int) and not isinstance(max_value, bool)
             else CODEX_PROJECT_DOC_MAX_BYTES
         )
-        listed = table(config.get("skills")).get("include_instructions", True) is not False
+        settings = table(config.get("skills"))
+        self.unmeasured.append(
+            "codex: bundled and plugin skills, catalog formatting and runtime shortening"
+        )
         servers = sorted(table(config.get("mcp_servers")))
         if servers:
             self.unmeasured.append(
@@ -801,8 +834,17 @@ class Analysis:
                 None,
             )
             if doc:
-                self.load(host, doc)
-                project_total += nbytes(doc)
+                size = nbytes(doc)
+                remaining = max(0, max_bytes - project_total)
+                if size > remaining:
+                    with doc.open("rb") as stream:
+                        retained = stream.read(remaining).decode("utf-8", errors="ignore")
+                    self.always[host].append(
+                        (doc, f"{size} B source, {remaining} B budget", weight(retained))
+                    )
+                else:
+                    self.load(host, doc)
+                project_total += size
                 project_files.append(doc)
         if project_total > max_bytes:
             self.limit(
@@ -836,7 +878,7 @@ class Analysis:
                 seen.add(p.parent.resolve())
                 skill = self.add_skill(p)
                 policy = p.parent / "agents/openai.yaml"
-                if not listed or (
+                if not codex_enabled(settings, skill.name, p) or (
                     policy.is_file()
                     and re.search(r"allow_implicit_invocation:\s*false", read(policy))
                 ):
@@ -865,7 +907,7 @@ class Analysis:
             )
         agents: dict[str, Agent] = {}
         for root in (home / "agents", self.root / ".codex/agents"):
-            for p in sorted(walk_files(root, ".toml")):
+            for p in agent_files(root, host):
                 agent = self.add_codex_agent(p)
                 if agent:
                     agents[agent.name] = agent
@@ -874,7 +916,11 @@ class Analysis:
             self.list_agent(host, agent)
             body = weight(agent.body)
             role_skills = table(agent.meta.get("skills"))
-            listing = total if role_skills.get("include_instructions", True) is not False else 0
+            listing = sum(
+                chars
+                for name, chars, path in self.listing[host]["skills"]
+                if codex_enabled(role_skills, name, path)
+            )
             self.delegates.append(
                 (
                     host,
@@ -1018,7 +1064,7 @@ class Analysis:
         memory = sum(n for p, _, n in self.always[host] if p)
         listing = sum(chars for _, chars, _ in self.listing[host]["skills"])
         for root in (home / "agents", self.root / ".gemini/agents"):
-            for p in sorted(walk_files(root, ".md", recurse=False)):
+            for p in agent_files(root, host):
                 agent = self.add_md_agent(p, host)
                 if not agent:
                     continue
@@ -1191,10 +1237,7 @@ class Analysis:
                 "antigravity: skills, subagents, and MCP tools share a customization budget of unverified size; items over it are left out of the listing"
             )
         for root in (*(d / ".agents/agents" for d in chain), config / "agents"):
-            files = walk_files(root, ".md", recurse=False)
-            if root.is_dir():
-                files += [d / "agent.md" for d in root.iterdir() if (d / "agent.md").is_file()]
-            for p in sorted(files):
+            for p in agent_files(root, host):
                 agent = self.add_md_agent(p, host)
                 if not agent or str(agent.meta.get("subagent")).strip().lower() == "false":
                     continue
@@ -1281,6 +1324,15 @@ def walk_files(root: Path, suffix: str, recurse: bool = True) -> list[Path]:
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         out += [Path(dirpath) / f for f in filenames if f.endswith(suffix)]
     return out
+
+
+def agent_files(root: Path, host: str) -> list[Path]:
+    if host == "codex":
+        return sorted(walk_files(root, ".toml"))
+    files = walk_files(root, ".md", recurse=False)
+    if host == "antigravity" and root.is_dir():
+        files.extend(d / "agent.md" for d in root.iterdir() if (d / "agent.md").is_file())
+    return sorted(files)
 
 
 @functools.cache
@@ -1524,9 +1576,13 @@ def placeholders(a: Analysis, nodes: set[Path]) -> list[str]:
 def report(a: Analysis) -> list[str]:
     out = [
         f"# optimize-agents analyzer: {a.root.as_posix()}",
-        "Tokens are estimates: bytes / 4, counting each run of four or more spaces, tabs, or dashes as four bytes. Scope: repo = editable here; user = outside the repository.",
+        "Configured estimates only. Runtime context was not observed. Approximate tokens use bytes / 4 with repeated padding capped at four bytes and modeled listing lengths. Repo paths resolve inside the repository. User paths resolve outside it.",
         "",
     ]
+    if a.max_rows:
+        out.append(
+            "Links between sibling skills use paths relative to their shared directory. Grouped links by skill pair and repeated sentences by file set. Each count includes the example shown. Use --all for individual rows, including possible test fixtures."
+        )
     if a.exclude:
         out.append(f"Excluded from detectors, still counted in costs: {', '.join(a.exclude)}")
     if a.only:
@@ -1579,7 +1635,11 @@ def report(a: Analysis) -> list[str]:
         out.append(
             f"{''.join(sorted(hosts)):<5}{tokens(sizes[(shown, note)]):>8}  {shown}{'  (' + note + ')' if note else ''}"
         )
-    out += ["", "## Sections of always-loaded repository files", "tokens  line  heading"]
+    out += [
+        "",
+        "## Source sections of always-loaded repository files (before truncation)",
+        "tokens  line  heading",
+    ]
     shown_files: set[Path] = set()
     section_rows: list[str] = []
     for h in HOSTS:
@@ -1658,6 +1718,7 @@ def collect_nodes(
     a: Analysis, always: set[Path]
 ) -> tuple[set[Path], dict[Path, set[Path]], list[Edge]]:
     seeds = set(always)
+    seeds.update(p for p in a.agent_sources if p.suffix == ".md" and a.in_repo(p))
     seeds |= {p.resolve() for h in HOSTS for p, _ in a.conditional[h] if a.in_repo(p)}
     for skill in a.skills.values():
         if a.in_repo(skill.path):
@@ -1688,7 +1749,11 @@ def structure(
     graph: dict[Path, set[Path]],
     edges: list[Edge],
 ) -> list[str]:
-    entries = {s.path.resolve() for s in a.skills.values()} | {ag.path.resolve() for ag in a.agents}
+    entries = (
+        a.agent_sources
+        | {s.path.resolve() for s in a.skills.values()}
+        | {ag.path.resolve() for ag in a.agents}
+    )
     skill_dirs = sorted(
         (s.path.parent.resolve() for s in a.skills.values()), key=lambda d: -len(d.parts)
     )
@@ -1704,6 +1769,7 @@ def structure(
     out += [f"{len(c)} files: " + ", ".join(a.rel(p) for p in c) for c in cycles] or ["none"]
     upward: list[str] = []
     reach: list[str] = []
+    by_owner: dict[tuple[Path, Path], list[str]] = defaultdict(list)
     broken: list[str] = []
     unresolved: list[str] = []
     for e in edges:
@@ -1726,7 +1792,15 @@ def structure(
             upward.append(f"{where}  -> {a.rel(dst)}")
         so, do = owner(src), owner(dst)
         if do and so != do and dst.name != "SKILL.md" and e.kind in ("link", "mention"):
-            reach.append(f"{where}  -> {a.rel(dst)}  ({e.kind})")
+            row = f"{where}  -> {a.rel(dst)}  ({e.kind})"
+            if a.max_rows:
+                if so and so.parent == do.parent:
+                    row = f"{src.relative_to(so.parent).as_posix()}:{e.line} -> {dst.relative_to(do.parent).as_posix()}"
+                by_owner[so or src, do].append(row)
+            else:
+                reach.append(row)
+    for group in by_owner.values():
+        reach.append(f"{len(group)}x {group[0]}")
     for title, rows in (
         ("Upward links", upward),
         ("Reach-ins to another skill's files", reach),
@@ -1779,7 +1853,7 @@ def structure(
         if len(g) >= 2
     ]
     out += rows or ["none"]
-    out += ["", "## Skills that name other skills"]
+    out += ["", "## Skill mentions (includes examples and prohibitions)"]
     names = {s.name for s in a.skills.values()}
     mentions: dict[str, set[str]] = defaultdict(set)
     for skill in a.skills.values():
@@ -1814,41 +1888,64 @@ def repeated(a: Analysis, nodes: set[Path]) -> list[str]:
         if ag.host == "codex" and a.in_repo(ag.path) and not a.excluded(ag.path):
             texts[ag.path.resolve()] = ag.body
     agent_names = {ag.path.resolve(): ag.name for ag in a.agents}
+    for source in sorted(a.agent_sources - agent_names.keys()):
+        if source.suffix == ".toml" and not a.excluded(source):
+            body = load_toml(source).get("developer_instructions")
+            if isinstance(body, str):
+                texts[source] = body
     found: dict[str, tuple[str, set[Path]]] = {}
     for p, text in texts.items():
         for s in sentences(text):
             if len(s.split()) >= MIN_REPEAT_WORDS:
                 found.setdefault(normalize(s), (s, set()))[1].add(p)
-    ranked: list[tuple[int, int, str]] = []
+    ranked: list[tuple[int, int, str, tuple[Path, ...]]] = []
     for s, files in found.values():
         if len(files) < 2 or not a.selected(*files):
             continue
         if all(f in agent_names for f in files) and len({agent_names[f] for f in files}) == 1:
             continue
+        paths = tuple(sorted(files))
         excerpt = s[:110] + ("..." if len(s) > 110 else "")
         ranked.append(
             (
                 len(files),
                 len(s),
-                f'{len(files)} files  "{excerpt}"  {", ".join(a.rel(f) for f in sorted(files))}',
+                f'{len(files)} files  "{excerpt}"  {", ".join(a.rel(f) for f in paths)}',
+                paths,
             )
         )
     ranked.sort(key=lambda r: (-r[0], -r[1]))
-    return capped(a, [r[2] for r in ranked]) or ["none"]
+    if not a.max_rows:
+        return [r[2] for r in ranked] or ["none"]
+    groups: dict[tuple[Path, ...], list[str]] = defaultdict(list)
+    for _, _, row, paths in ranked:
+        groups[paths].append(row)
+    return capped(a, [f"{len(group)}x {group[0]}" for group in groups.values()]) or ["none"]
 
 
 def delegates_across(a: Analysis) -> list[str]:
     repo_agents = [ag for ag in a.agents if a.in_repo(ag.path) and a.selected(ag.path)]
     hosts_with_defs = {ag.host for ag in repo_agents}
-    by_name: dict[str, dict[str, Agent]] = defaultdict(dict)
+    by_name: dict[str, dict[str, list[Agent]]] = defaultdict(lambda: defaultdict(list))
     for ag in repo_agents:
-        by_name[ag.name][ag.host] = ag
-    rows: list[str] = []
-    for name, defs in sorted(by_name.items()):
-        missing = sorted(hosts_with_defs - set(defs))
+        by_name[ag.name][ag.host].append(ag)
+    unknown = a.agent_sources - {ag.path.resolve() for ag in repo_agents}
+    rows = [
+        f"unresolved source {a.rel(folder)} (check format or pass --agent-root HOST=PATH)"
+        for folder in sorted({p.parent for p in unknown if a.selected(p)})
+    ]
+    for name, candidates in sorted(by_name.items()):
+        defs: dict[str, Agent] = {}
+        for host, sources in sorted(candidates.items()):
+            if len(sources) > 1:
+                paths = ", ".join(sorted(a.rel(ag.path) for ag in sources))
+                rows.append(f"{name}: ambiguous {host} definitions in {paths}")
+            else:
+                defs[host] = sources[0]
+        missing = sorted(hosts_with_defs - set(candidates))
         if missing:
             rows.append(
-                f"{name}: defined for {', '.join(sorted(defs))}; missing for {', '.join(missing)}"
+                f"{name}: defined for {', '.join(sorted(candidates))}; missing for {', '.join(missing)}"
             )
         for (h1, d1), (h2, d2) in itertools.pairwise(sorted(defs.items())):
             t1, t2 = (re.sub(r"\s+", " ", re.sub(r"[`*_]", "", d.body)).strip() for d in (d1, d2))
@@ -1871,6 +1968,7 @@ def delegates_across(a: Analysis) -> list[str]:
 
 def script_paths(a: Analysis) -> list[str]:
     missing: list[str] = []
+    fixtures: dict[Path, list[str]] = defaultdict(list)
     existing: dict[str, int] = defaultdict(int)
     for p in sorted(a.repo_scripts):
         if not a.selected(p) or p.resolve() == Path(__file__).resolve():
@@ -1880,9 +1978,16 @@ def script_paths(a: Analysis) -> list[str]:
                 token = m.group(0).rstrip(".")
                 if resolve(p.parent, token, a.root):
                     existing[a.rel(p)] += 1
+                elif p.name.startswith("test_") or p.name.endswith("_test.py"):
+                    fixtures[p].append(f"{a.rel(p)}:{i}  {token}  (possible test fixture)")
                 else:
                     missing.append(f"{a.rel(p)}:{i}  {token}  (missing)")
     rows = capped(a, missing, "more missing")
+    for group in fixtures.values():
+        if a.max_rows:
+            rows.append(f"{len(group)}x {group[0]}")
+        else:
+            rows.extend(group)
     if existing:
         rows.append(
             f"{sum(existing.values())} paths that exist, in: "
@@ -1913,9 +2018,16 @@ def main() -> int:
         help="skip repo-relative paths matching GLOB in detectors, such as generated files; costs still count them (repeatable)",
     )
     parser.add_argument(
+        "--agent-root",
+        action="append",
+        default=[],
+        metavar="HOST=PATH",
+        help="associate a repository directory with claude, codex, gemini or antigravity for comparison (repeatable)",
+    )
+    parser.add_argument(
         "--all",
         action="store_true",
-        help=f"print every row instead of the first {MAX_ROWS} per section",
+        help=f"expand groups and remove the {MAX_ROWS}-row limit",
     )
     args = parser.parse_args()
     root = Path(args.root)
@@ -1933,6 +2045,25 @@ def main() -> int:
     a = Analysis(root, args.only, args.exclude)
     if args.all:
         a.max_rows = 0
+    for mapping in args.agent_root:
+        host, _, raw = mapping.partition("=")
+        directory = (a.root / raw).resolve()
+        if (
+            host not in {"claude", "codex", "gemini", "antigravity"}
+            or not raw
+            or not directory.is_dir()
+            or not a.in_repo(directory)
+        ):
+            parser.error(
+                f"invalid --agent-root {mapping}, expected HOST=PATH inside the repository"
+            )
+        for path in agent_files(directory, host):
+            if not a.in_repo(path):
+                continue
+            if host == "codex":
+                a.add_codex_agent(path)
+            else:
+                a.add_md_agent(path, host)
     a.gemini()
     a.walk()
     a.claude()

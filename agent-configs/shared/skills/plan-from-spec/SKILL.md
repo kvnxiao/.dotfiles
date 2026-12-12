@@ -13,7 +13,7 @@ This skill writes a plan set that implementer sessions can execute without the c
 
 ## 1. Establish the baseline
 
-1. Find the spec, using the first that applies: a path the user names, a location in the repository's instructions, the `specs/<focus-area>/SPEC.md` the request concerns, or `SPEC.md` at the repository root. When several focus-area specs fit the request, ask which one to plan; each spec gets its own plan set. Read the root and every area file the requested scope touches, and the requirements it links in the specs it builds on.
+1. Find the spec, using the first that applies: a path the user names, a location in the repository's instructions, the `specs/<focus-area>/SPEC.md` the request concerns, or `SPEC.md` at the repository root. When several focus-area specs fit the request, ask which one to plan; each spec gets its own plan set. Read the root and every area file the requested scope touches, and the requirements it cites in other specs. Follow those citations recursively and check the shared constraints in each referenced spec.
 2. Act on the spec's state:
 
    | State                                       | Action               |
@@ -21,8 +21,22 @@ This skill writes a plan set that implementer sessions can execute without the c
    | No spec, `status: draft`, or open questions | Return `Needs spec`. |
    | `status: approved`                          | Continue.            |
 
-3. Treat pending feature, integration, performance, and deployment checks as plan inputs under [Approval readiness](../review-spec/references/spec-format.md#approval-readiness). Their absence alone does not invalidate an approved spec.
-4. Read the research findings the planned behavior depends on. Recheck an `Observed in` finding against the installed version when the plan relies on it.
+3. Before writing plans or state, validate the spec, its dependencies and the research index from the repository root.
+
+   ```sh
+   uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --fingerprint
+   ```
+
+   Pass `--research <dir>` when the project stores research outside `docs/research/`. Apply these rules each time you run the checker.
+
+   - If it cannot run, report its stderr and stop.
+   - For a spec or dependency error, return `Needs spec`.
+   - For a research error, return `Blocked` with the affected evidence.
+
+   Planning alone does not authorize changing specs or research. Keep the initial fingerprint in the conversation until reconciliation.
+
+4. Treat pending feature, integration, performance, and deployment checks as plan inputs under [Approval readiness](../review-spec/references/spec-format.md#approval-readiness). Their absence alone does not invalidate an approved spec.
+5. Read the research findings the planned behavior depends on. Recheck an `Observed in` finding against the installed version when the plan relies on it.
 
 ## 2. Inspect the repository
 
@@ -50,19 +64,13 @@ If the plan set already exists, amend it under the format's amendment rules inst
 
 1. Read [plan-format.md](references/plan-format.md), and divide the work and write the plans under it in `.plans/<spec-slug>/`. For a spec set, give each area its own slices.
 2. Create a state file, with every task `todo` and `review: pending`, for each child plan that has none. Maintain existing state under the format's amendment rules.
-3. After reconciling the plan's obligations with the approved spec, run the checker with `--fingerprint` and copy its `spec-baseline` field into the root plan:
-
-   ```sh
-   uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --fingerprint
-   ```
-
-   If the check fails, fix the errors before recording a baseline. Then check the plans against the spec from the repository root:
+3. After reconciling the plan with the approved spec, repeat the fingerprint check from section 1. If the fingerprint changed, reconcile the changed obligations before proceeding. Copy the verified `spec-baseline` field into the root plan and check the plans from the repository root.
 
    ```sh
    uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug>
    ```
 
-   If the script cannot run, print its stderr and stop. Otherwise, fix every error, and add each requirement the coverage warning names to a plan or to the root plan's `out-of-scope` list with the reason.
+   Fix plan errors and warnings about unlisted children or missing task state within the authorized scope. For each coverage gap, assign the requirement to a plan or explain its exclusion in the root plan's `out-of-scope` list. Rerun the check after corrections.
 4. Run `review-changes mode=apply` as a snapshot of the root plan and these child plans, naming the spec as the governing spec:
 
    - The plans this run wrote or revised.
@@ -76,4 +84,4 @@ If the plan set already exists, amend it under the format's amendment rules inst
 
 - `Done`: the plan set is saved. Report its path, the plan tree with blocked-by links, coverage gaps, the root status, and the first unblocked task.
 - `Needs spec`: the spec is missing, unapproved, or needs a change. Report the requirement IDs and the proposed change.
-- `Blocked`: a decision that changes acceptance is unanswered. Report it and the planning already done.
+- `Blocked`: a research error prevents validation or a decision that changes acceptance is unanswered. Report the blocker and the planning already done.

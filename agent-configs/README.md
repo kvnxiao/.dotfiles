@@ -2,17 +2,20 @@
 
 ## Codex configuration
 
-Patina symlinks [config.toml](codex/config.toml) to `~/.codex/config.toml` for shared preferences.
-Codex uses the built-in `:read-only` permission profile by default. On Windows, the interactive fish
-`codex` function adds `windows-msys2-read`, which extends read access to MSYS2, Cargo, Git for
-Windows, pnpm's bin directory, and WinGet's portable package and command-link directories. This
-includes WinGet-installed pnpm. Each machine keeps a regular, untracked `~/.codex/local.config.toml`
-for local state and overrides. Do not deploy or symlink the local profile.
+The [Patina](https://github.com/kvnxiao/patina) dotfile manager symlinks
+[config.toml](codex/config.toml) to `~/.codex/config.toml` for shared preferences. Codex uses the
+built-in `:read-only` permission profile by default. On Windows, the interactive fish `codex`
+function adds `windows-msys2-read`, which extends read access to MSYS2, Cargo, Git for Windows,
+pnpm's bin directory, and WinGet's portable package and command-link directories. This includes
+WinGet-installed pnpm. Each machine keeps a regular, untracked `~/.codex/local.config.toml` for
+local state and overrides. Do not deploy or symlink the local profile.
 
-Interactive fish defines `codex` as `command codex --profile local`. The `astra`, `sol`, and `luna`
-abbreviations, including their effort variants, expand through that function. Codex creates the
-local profile when it first saves a setting. Local profile values override shared preferences;
-remove a local override to use the shared value again.
+Interactive fish defines `codex` as `command codex --profile local`. The
+[fish abbreviations](../fish/conf.d/abbr-codex.fish) `astra`, `sol` and `luna` select the
+corresponding model through that function. They default to `xhigh` reasoning effort. Add `high`,
+`med` or `low` for high, medium or low effort, as in `astramed`. Codex creates the local profile
+when it first saves a setting. Local profile values override shared preferences; remove a local
+override to use the shared value again.
 
 Use `codex --profile local` when launching outside interactive fish. The Windows-only filesystem
 grants are supplied by the fish function, so direct CLI launches, the desktop app, and the IDE
@@ -40,8 +43,8 @@ acceptance rules.
 
 Codex uses the built-in `:read-only` profile by default. Claude Code excludes editing and delegation
 tools but retains Bash for diff inspection, so its read-only behavior also depends on the shared
-instructions. Parent runtime settings can override Codex permissions. Explicit Claude model
-overrides can override the definition's model.
+instructions. The session that starts a Codex agent can override its permissions. Explicit Claude
+model overrides can override the definition's model.
 
 Claude Code's bundled `code-review` and `simplify` skills are set to `user-invocable-only` in
 [settings.json](claude-code/settings.json). They remain available as slash commands and are hidden
@@ -115,17 +118,33 @@ reports findings by default and applies corrections when requested. It uses the 
 Patina deploys `reconstruct-spec` and `review-spec` to the Claude Code and Antigravity skill
 directories and to `~/.agents/skills/` for Codex and the pi coding agent.
 
-After spec approval, use [plan-from-spec](shared/skills/plan-from-spec/SKILL.md), then
-`implement-spec-plan`. A ready plan records a fingerprint of its approved spec and area files. When
-those files change, planning must reconcile the affected obligations before implementation can
-resume. Completed tasks stay recorded, and new obligations get new tasks. Each child plan also
-records whether its final checks and review are complete; dependent plans remain blocked until then.
+Request [plan-from-spec](shared/skills/plan-from-spec/SKILL.md) after spec approval and
+`implement-spec-plan` separately after plan approval. Each ready plan set lists every child and
+records each task's status. Dependent plans wait for prerequisite tasks and review to finish.
+
+The plan fingerprint is a digest of the approved spec and its areas. Requirement links to local
+files add each referenced spec, all its areas and its own dependencies. If a plan's previous
+fingerprint omitted linked specs, reconcile it once before resuming. Unlinked specs keep their
+existing fingerprints. Use `plan-from-spec` to reconcile changes and preserve completed work that
+still meets the requirements. Missing or unapproved dependencies block implementation.
 
 Run `just test-agent-skills` for the spec checker, agent analyzer, coding practice checker, and
 system design renderer regression tests. `just check` includes these suites. Coding checker tests
 use subprocess test doubles for failure paths and run disposable practice packages with the bundled
 runner. Renderer tests use temporary bundles and require Node.js; they do not test browser
 interactions.
+
+## Agent skill reviews
+
+Use [optimize-agents](shared/skills/optimize-agents/SKILL.md) for a quick inspection, a read-only
+report or a deep comparison. An interactive redesign requires approval before edits. The analyzer
+groups findings by default. Pass `--all` for individual findings or `--agent-root HOST=PATH` to
+identify an undeployed agent directory for comparison. Reported context sizes are estimates.
+
+For every skill it changes, `optimize-agents` compares the original rules with the final
+instructions and [evaluates both versions](shared/skills/optimize-agents/references/evaluation.md)
+on the same cases. It uses simulations by default. Live comparisons require an explicit request. The
+local scorer compares recorded observations. `just test-agent-skills` tests the scorer offline.
 
 ## Optimization reviews
 
@@ -144,8 +163,8 @@ architecture alone. Use the client's skill invocation syntax; Codex also accepts
 
 Patina deploys the three skills together to the Claude Code and Antigravity skill directories, and
 to `~/.agents/skills/` for Codex and the pi coding agent. Their references share investigation rules
-and load area-specific and experimental guidance when needed. Investigations run in-session when
-delegation is unavailable.
+and load area-specific and experimental guidance when needed. The coordinator handles small
+assignments in-session and delegates independent investigations when the benefit justifies the cost.
 
 ## Repository README writing
 
@@ -178,7 +197,9 @@ Patina deploys the skill to the Claude Code and Antigravity skill directories an
 Use [learn-coding-dsa](shared/skills/learn-coding-dsa/SKILL.md) with a Markdown prompt or folder of
 prompts. Guided practice includes approach hints in the starter and follow-up answers in the README.
 Request independent practice to put hints and answers in separate files. Both modes include shared
-tests and a reference solution; contract assumptions remain visible in the starter.
+tests and a reference solution. The starter lists contract assumptions. Verification of an older
+exercise uses a temporary copy when the test runner omits the final `SUMMARY` line with test counts.
+The check preserves learner files.
 
 ## Codebase summaries
 

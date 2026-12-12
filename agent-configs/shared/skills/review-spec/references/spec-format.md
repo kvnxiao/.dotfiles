@@ -80,16 +80,17 @@ Write each requirement as a block under an H3 heading. Its first paragraph is th
 ```markdown
 ### REQ-export-overwrite — Export overwrite protection
 
-When the export target file exists and the user does not pass `--force`, the export command writes nothing and exits with status 3.
+When the export target file exists and the user omits `--force`, the export command exits with status 3 before reading or writing the file.
 
 **Intent:** Serves the goal that exports never destroy user data silently.
 
-**Failure behavior:** If the target exists but cannot be read, the command exits with status 4 and does not modify the file.
+**Failure behavior:** With `--force`, the command exits with status 4 if it cannot read the existing target. It does not modify the file in this case.
 
 **Scenarios:**
 
-- Target `out.csv` exists; run `export out.csv`: the command exits 3 and `out.csv` is unchanged.
-- Target `out.csv` exists; run `export --force out.csv`: the command exits 0 and `out.csv` has the new export.
+- Run `export out.csv` with an existing file, readable or unreadable. The command exits 3 and does not modify the file.
+- Run `export --force out.csv` with an unreadable file. The command exits 4 and does not modify the file.
+- Run `export --force out.csv` with a readable, writable file. The command replaces the file and exits 0.
 ```
 
 - Keep one behavior per requirement, stated at the boundary an outside observer sees.
@@ -117,7 +118,7 @@ Every amendment resolves to one of these operations. Do not add retirement ledge
 | Behavior defunct              | Retire the slug and delete its block and references.                          |
 | Slug contradicts its behavior | Rename it. Rename for a wrong name, never for tidiness.                       |
 
-After a retirement or rename, run `rg -i 'req-<old-slug>'` over every spec in the repository, their area files, and `.plans/`, and resolve every hit in the same change, including links from specs that build on this one. Name `.plans/` explicitly: `rg` skips hidden directories. Never reuse a retired slug for different behavior.
+After a retirement or rename, search all specs and areas for the old ID, including incoming links. Search private plans explicitly with `rg --hidden --no-ignore -i 'req-<old-slug>' .plans/` when that directory exists. Fix references only in documents the user authorized you to amend. Report other affected specs and plan sets for separate reconciliation. Never reuse a retired slug for different behavior.
 
 ## Normative language
 
@@ -137,7 +138,7 @@ A spec that builds on another spec follows these rules:
 
 - State the dependency in Purpose and context, with a link to the other spec's root.
 - Add requirements, commands, and options. Do not restate or change a requirement of the other spec; amend the spec that owns it.
-- Refer to a requirement of another spec with a Markdown link to the file that defines it, such as `[REQ-session-restore](../core/sessions.md#req-session-restore--session-restore)`. The checker reports a bare ID that this spec does not define.
+- Refer to a requirement of another spec with a Markdown link to the file that defines it, such as `[REQ-session-restore](../core/sessions.md#req-session-restore--session-restore)`. Use the exact ID as the link label for cross-spec citations. The checker reports bare IDs that this spec does not define. The checker follows requirement links to local files through each referenced spec and its declared areas. An approved spec requires approved dependencies. The checker excludes remote URLs and general context links from the hash used to detect spec changes.
 - Do not link a spec to the specs that build on it, so it can be approved and implemented without them.
 
 Each requirement belongs to the spec whose focus area owns the behavior. When one block covers behavior of two focus areas, split it under the [identifier rules](#identifiers): the dominant behavior keeps the slug in its spec, and the separated behavior gets a new slug in the other.

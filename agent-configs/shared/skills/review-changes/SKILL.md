@@ -96,7 +96,7 @@ If inspection reveals changed behavioral contracts, continue through the full pa
 
 ## Full path
 
-Read [references/full-path.md](references/full-path.md). Cover the assigned correctness and simplification assessments, repository rules, documentation impact, prose, and validation. Use one independent reviewer by default; perform the same work in-session when delegation is unavailable or the user requests it, and report that limitation.
+Read [references/full-path.md](references/full-path.md). Cover the assigned correctness and simplification assessments, repository rules, documentation impact, prose, and validation. Use one independent reviewer by default. If the user requests an in-session review, cover the same assessments and report that the review lacked an independent reader.
 
 ## Finish
 

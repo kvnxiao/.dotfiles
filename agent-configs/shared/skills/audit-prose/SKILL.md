@@ -121,7 +121,7 @@ Skip the pass for the short prose listed under [Resolve scope and output](#resol
 3. Treat each flag in scope as a Literal Over Rhetorical violation. Dismiss a flag only when the artifact or a file it references defines the term, the term is common across software engineering, or the stated audience (by default, an engineer outside the project) already knows it. Never dismiss a flag because the session context explains it. Rewrite each violation in apply mode or report it in report mode. Resolve a flag with the fewest added words: a defining word or parenthetical, not a new sentence.
 4. Apply the same dismissal rules to the suggestions for referenced files. Do not edit those files; list each remaining suggestion with its `path:line` for the user in both modes.
 
-If the harness cannot start a subagent or the user forbids subagents, state that the cold-prose-reader pass did not run.
+If the user excludes subagents or the reader fails to start, report that the cold-prose-reader pass did not run.
 
 ## Operational Constraints
 

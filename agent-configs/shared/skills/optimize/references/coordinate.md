@@ -14,7 +14,7 @@ Establish the shared requirements and workload context before dividing the inves
 
 Consider both architecture and implementation for a broad review. Use the selected scope for a focused entry point. Read only the applicable investigation references.
 
-Delegate when independent investigation justifies its context and tool cost. Use available general-purpose investigators with the supplied contract; avoid profiles that impose a different workflow. Work in-session when delegation is unavailable or the assignment is small. Do not require installing plugins or custom agent profiles.
+Delegate when independent investigation justifies its context and tool cost. Use available general-purpose investigators with the supplied contract; avoid profiles that impose a different workflow. Handle small assignments in-session. Do not require installing plugins or custom agent profiles.
 
 For each delegate, supply:
 

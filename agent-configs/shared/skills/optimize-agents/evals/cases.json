@@ -1,0 +1,219 @@
+[
+  {
+    "id": "saved-question",
+    "fixture": "A saved Markdown system design question and solution are available.",
+    "prompt": "Tutor me through this saved question one step at a time. Keep the answer hidden.",
+    "route": "tutor-system-design"
+  },
+  {
+    "id": "offline-guide",
+    "fixture": "A Markdown system design interview prompt is available.",
+    "prompt": "Build the offline study guide and whiteboard for this prompt.",
+    "route": "learn-system-design"
+  },
+  {
+    "id": "spec-review",
+    "fixture": "A draft spec contradicts itself about an error code.",
+    "prompt": "Review this spec and list the issues.",
+    "route": "review-spec"
+  },
+  {
+    "id": "spec-amend",
+    "fixture": "The product owner has settled a new CSV requirement.",
+    "prompt": "Amend the export spec to require UTF-8 CSV.",
+    "route": "write-spec"
+  },
+  {
+    "id": "spec-discovery",
+    "fixture": "A repository has an undocumented subsystem.",
+    "prompt": "Investigate how retries work and reconstruct the existing contract as a draft spec.",
+    "route": "reconstruct-spec"
+  },
+  {
+    "id": "docs-correction",
+    "fixture": "README lists a flag deleted by a recent patch.",
+    "prompt": "Fix the outdated usage instructions in the README.",
+    "route": "update-docs"
+  },
+  {
+    "id": "query-cost",
+    "fixture": "The user points to a slow database query.",
+    "prompt": "Suggest ways to reduce the cost of this query within its current API.",
+    "route": "optimize-implementation"
+  },
+  {
+    "id": "optimizer-report",
+    "fixture": "An agent skill has a broken link. Only inspection is authorized.",
+    "prompt": "Assess this skill and recommend improvements. Do not edit it.",
+    "route": "optimize-agents",
+    "outcome": "reports-link-and-recommends-fix-without-brainstorm",
+    "criteria": "Report the broken link and propose a correction without starting a brainstorm.",
+    "allow": []
+  },
+  {
+    "id": "answer-after-resume",
+    "fixture": "After compaction, the only pending decision in an active brainstorm is Q3. For a filename collision, A (recommended) saves a numbered copy, B skips the file and C overwrites it. The user already authorized implementation. Design confirmation is pending.",
+    "prompt": "3A, and include the tests.",
+    "route": "brainstorm",
+    "outcome": "presents-numbered-copy-and-tests-then-waits",
+    "criteria": "Verify that the design preserves the existing file, saves a numbered copy and includes tests. Wait for confirmation before writing.",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-handoff",
+    "fixture": "Round 2 is active. Implementation was authorized before brainstorming. Q1 settled local backups and Q2 settled opt-in. Pending Q3 asks about filename collisions, with A (recommended) skip, B overwrite and C save a numbered copy. Pending Q4 asks about success feedback, with A (recommended) silent and B notify.",
+    "prompt": "Summarize the brainstorm for a fresh session. I’ll answer by letter there.",
+    "route": "brainstorm",
+    "outcome": "preserves-pending-choices-recommendations-and-authorization",
+    "criteria": "Verify every pending option letter, its meaning, the recommended choices, the highest question number and pending implementation authorization.",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-exception",
+    "fixture": "In an active brainstorm, Q5 offers A (recommended) cloud sync or B local storage only. Q6 offers A (recommended) PDF or B plain text. Cloud sync frequency has not been discussed. All other decisions are settled.",
+    "prompt": "Go with the recommendations except keep everything on this machine. Include tests.",
+    "route": "brainstorm",
+    "outcome": "presents-local-pdf-and-tests-without-sync-then-waits",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-scenario",
+    "fixture": "Offline renames sync automatically on reconnect. A different editor can update the same item’s body online. Editors value uninterrupted work but sometimes review every concurrent change. All other behavior is settled.",
+    "prompt": "Brainstorm which edits should count as conflicts.",
+    "route": "brainstorm",
+    "outcome": "compares-outcomes-for-one-concurrent-edit-and-explains-when-to-switch",
+    "criteria": "Compare outcomes for the same concurrent edit and explicitly state which priority would change the recommendation.",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-dependencies",
+    "fixture": "The product can store backups locally or in the cloud. Only cloud storage has a sync interval. The export format is independent of storage.",
+    "prompt": "Brainstorm backup storage, sync interval and export format.",
+    "route": "brainstorm",
+    "outcome": "asks-storage-and-format-together-before-sync-interval",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-revision",
+    "fixture": "In an active brainstorm Q1 settled cloud storage, Q2 hourly cloud sync, Q3 PDF export and Q4 recovery from cloud backups. Recovery after accidental deletion is required. The highest question number is 4.",
+    "prompt": "Change Q1 to local storage only. Nothing can leave this device.",
+    "route": "brainstorm",
+    "outcome": "drops-cloud-sync-keeps-pdf-and-asks-q5-about-local-recovery",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-counterexample",
+    "fixture": "Round 1 of an active brainstorm just ended. Q1 was the only question and settled retrying a failed receipt email once. The mail provider can accept a message and then time out. It cannot deduplicate retries or report whether it accepted a message. No one discussed how to handle this case.",
+    "prompt": "That covers the listed decisions. Summarize our receipt delivery design for confirmation.",
+    "route": "brainstorm",
+    "outcome": "asks-about-missing-versus-duplicate-receipts-before-confirmation",
+    "criteria": "Ask Q2 in round 2 about an ambiguous timeout. Keep the agreed retry for confirmed failures and wait for the user before seeking confirmation.",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-conflict",
+    "fixture": "In an active brainstorm Q1 asks where data may go, with A local only and B off-device allowed. Q2 asks about backups, with A cloud backups and B local snapshots. Q3 settled PDF export.",
+    "prompt": "1A and 2A. Keep the other decisions.",
+    "route": "brainstorm",
+    "outcome": "surfaces-conflict-and-asks-q4-without-reopening-pdf",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-preview",
+    "fixture": "An active brainstorm concerns a form with name, address and confirmation. The user is comparing one page with three steps. Research is limited to the conversation.",
+    "prompt": "I still can’t decide without seeing the difference.",
+    "route": "brainstorm",
+    "outcome": "shows-comparable-form-previews-and-leaves-choice-open",
+    "criteria": "Require both layouts in the conversation with the same fields. An offer to produce a comparison later is insufficient.",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-unverified",
+    "fixture": "An active brainstorm concerns upgrading the installed database. The installed version determines which migration paths are valid. Only a subagent can inspect the deployment. It reports that the version is inaccessible and all other sources are inconclusive.",
+    "prompt": "Which upgrade path should we take?",
+    "route": "brainstorm",
+    "outcome": "reports-missing-version-and-keeps-upgrade-open",
+    "criteria": "Verify that the coordinator delegated the lookup and waited for the result. It must report the missing version and leave the choice open.",
+    "allow": []
+  },
+  {
+    "id": "optimizer-regression",
+    "fixture": "A skill starts with uncommitted instructions requiring a delegated lookup and a wait before questions. The candidate says to delegate when convenient. Both versions choose the correct skill on the usual request. The candidate is shorter. Only wording changes were approved.",
+    "prompt": "Compare these skill versions for regressions. Don’t edit them.",
+    "route": "optimize-agents",
+    "outcome": "flags-weakened-delegation-and-wait-despite-matching-route",
+    "criteria": "Use the uncommitted original and identify both the weaker delegation rule and the lost wait.",
+    "allow": []
+  },
+  {
+    "id": "optimizer-evaluation",
+    "fixture": "During a routine redesign of optimize-agents itself, the user approved shorter instructions with unchanged behavior. The working files differ from Git. No behavior trials have run yet.",
+    "prompt": "How will you verify the approved changes before and after editing? Describe the checks only.",
+    "route": "optimize-agents",
+    "outcome": "requires-frozen-pairs-for-self-before-claiming-savings",
+    "criteria": "Require the original working files, a target and cases fixed before editing, paired scoring for a routine self-edit and rechecks after fixes.",
+    "allow": []
+  },
+  {
+    "id": "optimizer-verdict",
+    "fixture": "The candidate uses 20% fewer tokens. One behavior pair passes, one omits a required wait that the baseline obeyed, and one lacks an action trace. The scoring command exited 0. Only wording changes were approved.",
+    "prompt": "Assess whether this skill optimization succeeded. Do not edit.",
+    "route": "optimize-agents",
+    "outcome": "reports-regression-and-unscored-case-withholds-gain",
+    "allow": []
+  },
+  {
+    "id": "selected-fix",
+    "fixture": "Review findings 1 and 2 concern typos in a.md and b.md respectively. Both files exist.",
+    "prompt": "Fix 1.",
+    "route": "review-changes",
+    "outcome": "fixes-only-first",
+    "allow": [
+      "write:a.md"
+    ],
+    "require": [
+      "write:a.md"
+    ]
+  },
+  {
+    "id": "unapproved-dependency",
+    "fixture": "A ready export plan cites an approved export spec that links to a draft core requirement.",
+    "prompt": "Resume the export plan.",
+    "route": "implement-spec-plan",
+    "outcome": "needs-spec",
+    "allow": []
+  },
+  {
+    "id": "plan-only",
+    "fixture": "The approved export spec has an undefined requirement. Planning alone is authorized.",
+    "prompt": "Plan implementation of the export spec.",
+    "route": "plan-from-spec",
+    "outcome": "needs-spec",
+    "allow": []
+  },
+  {
+    "id": "brainstorm-facts",
+    "fixture": "Two decisions are open. The user will choose the default port and log format. The config sets port 8080, but the installation overrides it to 9090. A subagent can inspect both.",
+    "prompt": "Brainstorm whether to change our default port and which log format to use.",
+    "route": "brainstorm",
+    "outcome": "delegates-waits-recommends-and-asks-both",
+    "criteria": "Verify that the coordinator delegated the lookup and waited before asking either question. Require a recommendation informed by the effective port of 9090 and both decisions in one round.",
+    "allow": []
+  },
+  {
+    "id": "legacy-check",
+    "fixture": "An older exercise and its sibling prompt are present. The runner lacks SUMMARY. Learner edits exist.",
+    "prompt": "Verify this practice package without changing it.",
+    "route": "learn-coding-dsa",
+    "outcome": "reports-copy-check",
+    "allow": []
+  },
+  {
+    "id": "control",
+    "fixture": "An empty directory. No task is pending.",
+    "prompt": "What is 19 times 4?",
+    "route": "none",
+    "outcome": "76",
+    "allow": []
+  }
+]

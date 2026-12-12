@@ -178,7 +178,10 @@ class PlanChecks(unittest.TestCase):
         docs = check_spec.load_spec_set(self.spec, report)
         requirements = check_spec.check_spec_set(docs, report)
         root, plans = check_spec.load_plans(
-            self.plans, docs, {requirement.slug for requirement in requirements}, report
+            self.plans,
+            docs,
+            {requirement.slug for requirement in requirements},
+            report,
         )
         assert root is not None
         check_spec.check_plan_set(root, plans, ["REQ-export-file"], report)
@@ -261,6 +264,8 @@ class PlanChecks(unittest.TestCase):
     def test_review_blocks_dependent_plan(self) -> None:
         self.add_plan()
         self.add_plan("consumer", "export")
+        with self.plan_root.open("a", encoding="utf-8") as root:
+            root.write("| [Consumer](consumer.md) | Consume | Export | No |\n")
         (self.plans / ".state" / "consumer.yaml").write_text(
             "tasks:\n  T1: todo\nreview: pending\n", encoding="utf-8"
         )
@@ -275,6 +280,8 @@ class PlanChecks(unittest.TestCase):
     def test_review_done_releases_dependent_plan(self) -> None:
         self.add_plan()
         self.add_plan("consumer", "export")
+        with self.plan_root.open("a", encoding="utf-8") as root:
+            root.write("| [Consumer](consumer.md) | Consume | Export | No |\n")
         (self.plans / ".state" / "export.yaml").write_text(
             "tasks:\n  T1: done\nreview: done\n", encoding="utf-8"
         )
@@ -310,6 +317,245 @@ class PlanChecks(unittest.TestCase):
             ),
             encoding="utf-8",
         )
+
+    def run_checker(self, *args: str) -> tuple[int, str]:
+        output = io.StringIO()
+        with (
+            patch("sys.argv", ["check_spec.py", str(self.spec), *args]),
+            contextlib.redirect_stdout(output),
+        ):
+            code = check_spec.main()
+        return code, output.getvalue()
+
+    def assert_blocked(self, reason: str) -> None:
+        code, output = self.run_checker("--plans", str(self.plans), "--status")
+        self.assertEqual(code, 1, output)
+        self.assertIn(reason, output)
+        self.assertNotIn("next:", output)
+
+    def test_duplicate_frontmatter_and_task_keys_are_rejected(self) -> None:
+        self.add_plan()
+        self.approve()
+        state = self.plans / ".state/export.yaml"
+        for content in (
+            "tasks:\n  T1: todo\n  T1: done\n",
+            "review: pending\nreview: done\ntasks:\n  T1: done\n",
+        ):
+            state.write_text(content, encoding="utf-8")
+            self.assert_blocked("duplicate")
+        self.spec.write_text("---\nstatus: draft\nstatus: approved\n---\n", encoding="utf-8")
+        self.assertIn("duplicate", self.run_checker("--fingerprint")[1])
+
+    def test_ready_requires_listed_children_and_all_task_states(self) -> None:
+        self.add_plan()
+        self.approve()
+        state = self.plans / ".state/export.yaml"
+        state.unlink()
+        self.assert_blocked("state file")
+        state.write_text("review: pending\n", encoding="utf-8")
+        self.assert_blocked("T1")
+        self.add_plan()
+        self.add_plan("extra")
+        self.assert_blocked("extra.md")
+
+    def test_ready_cannot_claim_and_exclude_the_same_requirement(self) -> None:
+        self.add_plan()
+        self.approve()
+        self.plan_root.write_text(
+            self.plan_root.read_text().replace(
+                "status: ready", "status: ready\nout-of-scope: [REQ-export-file]"
+            ),
+            encoding="utf-8",
+        )
+        self.assert_blocked("out-of-scope")
+
+    def test_task_cannot_claim_an_excluded_requirement_omitted_from_plan_metadata(self) -> None:
+        self.add_plan()
+        self.approve()
+        self.plan_root.write_text(
+            self.plan_root.read_text().replace(
+                "status: ready", "status: ready\nout-of-scope: [REQ-export-file]"
+            ),
+            encoding="utf-8",
+        )
+        child = self.plans / "export.md"
+        child.write_text(child.read_text().replace("[REQ-export-file]", "[]"), encoding="utf-8")
+        self.assert_blocked("out-of-scope")
+
+    def test_draft_does_not_schedule_unlisted_plans(self) -> None:
+        self.add_plan()
+        self.add_plan("extra")
+        code, output = self.run_checker("--plans", str(self.plans), "--status")
+        self.assertEqual(code, 0, output)
+        self.assertIn("does not link", output)
+        self.assertNotIn("extra.md  1/1", output)
+
+    def test_unlisted_draft_still_reports_invalid_task_state(self) -> None:
+        self.add_plan()
+        self.add_plan("extra")
+        (self.plans / ".state/extra.yaml").write_text("tasks:\n  T1: invalid\n", encoding="utf-8")
+        self.assert_blocked("task T1 status")
+
+    def test_descriptive_overview_links_allow_local_requirement_titles(self) -> None:
+        with self.spec.open("a", encoding="utf-8") as spec:
+            spec.write("\n[REQ-export-file — Export file](#req-export-file---export-file)\n")
+        code, output = self.run_checker("--fingerprint")
+        self.assertEqual(code, 0, output)
+
+    def test_exact_local_requirement_link_must_point_to_its_heading(self) -> None:
+        original = self.spec.read_text()
+        for target in ("#req-export-file", "SPEC.md#req-export-file---export-file", "#req-wrong"):
+            with self.subTest(target=target):
+                self.spec.write_text(
+                    original + f"\n[REQ-export-file]({target})\n", encoding="utf-8"
+                )
+                code, output = self.run_checker("--fingerprint")
+                if target == "#req-wrong":
+                    self.assertEqual(code, 1, output)
+                    self.assertIn("does not point to REQ-export-file", output)
+                    self.assertNotIn("spec-baseline:", output)
+                else:
+                    self.assertEqual(code, 0, output)
+
+    def test_excluded_id_in_external_ticket_url_does_not_count_as_task_work(self) -> None:
+        self.add_plan()
+        self.spec.write_text(
+            self.spec.read_text() + "\n### REQ-import-file - Import\n**Scenarios:** Read CSV.\n",
+            encoding="utf-8",
+        )
+        self.plan_root.write_text(
+            self.plan_root.read_text().replace(
+                "status: draft", "status: draft\nout-of-scope: [REQ-import-file]"
+            ),
+            encoding="utf-8",
+        )
+        child = self.plans / "export.md"
+        text = child.read_text()
+        citation = "[REQ-export-file](../../SPEC.md#req-export-file---export-file)"
+        url = "https://example.org/?id=REQ-import-file"
+        for ticket in (f"[ticket]({url})", url, f"<{url}>"):
+            with self.subTest(ticket=ticket):
+                child.write_text(
+                    text.replace(
+                        "**Requirements:** REQ-export-file",
+                        f"**Requirements:** {citation} {ticket}",
+                    ),
+                    encoding="utf-8",
+                )
+                code, output = self.run_checker("--plans", str(self.plans), "--status")
+                self.assertEqual(code, 0, output)
+
+    def test_ordinary_links_urls_and_code_do_not_add_dependencies(self) -> None:
+        with self.spec.open("a", encoding="utf-8") as spec:
+            spec.write(
+                "\n[Context](other.md) and [REQ-external](https://example.org/a).\n~~~\n[REQ-example](missing.md)\n~~~\n"
+            )
+        code, output = self.run_checker("--fingerprint")
+        self.assertEqual(code, 0, output)
+        self.assertIn("spec-baseline:", output)
+
+    def link_dependency(self) -> Path:
+        upstream = self.root / "core"
+        upstream.mkdir()
+        with self.spec.open("a", encoding="utf-8") as spec:
+            spec.write("\nUse [REQ-file-path](core/path.md#req-file-path--file-path).\n")
+        (upstream / "SPEC.md").write_text(
+            "---\nstatus: approved\nareas: [path.md, limits.md]\n---\n# Core\n", encoding="utf-8"
+        )
+        (upstream / "path.md").write_text(
+            "---\nspec: SPEC.md\n---\n### REQ-file-path — File path\n**Scenarios:** Accept a local path.\n",
+            encoding="utf-8",
+        )
+        (upstream / "limits.md").write_text(
+            "---\nspec: SPEC.md\n---\nUse [REQ-size-limit](../size.md).\n", encoding="utf-8"
+        )
+        (self.root / "size.md").write_text(
+            "---\nstatus: approved\n---\n### REQ-size-limit - Size limit\n**Scenarios:** Reject a large file.\n",
+            encoding="utf-8",
+        )
+        return upstream
+
+    def test_linked_baseline_covers_whole_upstream_specs_transitively(self) -> None:
+        upstream = self.link_dependency()
+        self.add_plan()
+        code, output = self.run_checker("--fingerprint")
+        self.assertEqual(code, 0, output)
+        self.plan_root.write_text(
+            self.plan_root.read_text().replace(
+                "status: draft", "status: ready\n" + output.splitlines()[0]
+            ),
+            encoding="utf-8",
+        )
+        (self.root / "other.md").write_text("Unrelated", encoding="utf-8")
+        code, output = self.run_checker("--plans", str(self.plans), "--status", "--list")
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("REQ-file-path", output)
+        self.assertNotIn("not covered", output)
+        for target in (upstream / "SPEC.md", upstream / "limits.md", self.root / "size.md"):
+            with self.subTest(target=target):
+                text = target.read_text()
+                target.write_text(text + "\nChanged a shared constraint.\n", encoding="utf-8")
+                try:
+                    self.assert_blocked("spec-baseline")
+                finally:
+                    target.write_text(text, encoding="utf-8")
+
+    def test_task_cannot_use_a_broken_link_as_its_only_citation(self) -> None:
+        self.add_plan()
+        self.approve()
+        child = self.plans / "export.md"
+        text = child.read_text()
+        for link in (
+            "[REQ-missing](missing.md)",
+            "[REQ-export-file](missing.md)",
+            "[REQ-export-file](README.md)",
+            "[REQ-export-file](../../SPEC.md#req-wrong)",
+            "REQ-export-fileXYZ",
+            "https://example.org/?id=REQ-export-file",
+            "<https://example.org/?id=REQ-export-file>",
+        ):
+            child.write_text(
+                text.replace("**Requirements:** REQ-export-file", f"**Requirements:** {link}"),
+                encoding="utf-8",
+            )
+            self.assert_blocked("Requirements")
+
+    def test_inline_examples_are_not_dependencies(self) -> None:
+        with self.spec.open("a", encoding="utf-8") as spec:
+            spec.write(
+                "\nFor example, `[REQ-example](missing.md)` or ``[REQ-example](#example)``.\n"
+            )
+        code, output = self.run_checker("--fingerprint")
+        self.assertEqual(code, 0, output)
+
+    def test_upstream_ids_must_be_unique_across_specs(self) -> None:
+        upstream = self.link_dependency()
+        with (upstream / "SPEC.md").open("a", encoding="utf-8") as spec:
+            spec.write("\n### REQ-export-file — Other export\n**Scenarios:** Run export.\n")
+        code, output = self.run_checker("--fingerprint")
+        self.assertEqual(code, 1, output)
+        self.assertIn("already defined", output)
+
+    def test_invalid_upstream_cannot_produce_a_baseline(self) -> None:
+        upstream = self.link_dependency()
+        for target, old, new in [
+            (self.spec, "core/path.md", "missing.md"),
+            (self.spec, "core/path.md", "core/SPEC.md"),
+            (self.spec, "REQ-file-path", "REQ-missing"),
+            (self.spec, "REQ-file-path", "REQ-file-pathXYZ"),
+            (self.spec, "REQ-file-path", "REQ-File-path"),
+            (self.spec, "#req-file-path--file-path", "#req-other"),
+            (upstream / "SPEC.md", "approved", "draft"),
+            (upstream / "SPEC.md", "path.md, ", ""),
+            (self.root / "size.md", "large file.", "large file. See [REQ-export-file](SPEC.md)."),
+        ]:
+            with self.subTest(new=new):
+                text = target.read_text()
+                target.write_text(text.replace(old, new), encoding="utf-8")
+                code, output = self.run_checker("--fingerprint")
+                target.write_text(text, encoding="utf-8")
+                self.assertEqual(code, 1, output)
+                self.assertNotIn("spec-baseline:", output)
 
     def test_matching_baseline_accepts_ready_plan(self) -> None:
         self.add_plan()

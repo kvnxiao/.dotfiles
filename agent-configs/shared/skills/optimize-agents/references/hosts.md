@@ -18,11 +18,13 @@ What each host loads and when, and the controls that change it. The analyzer app
 - **Delegates:** `developer_instructions`, plus `AGENTS.md` and the skill listing again. A role file in `.codex/agents/` can drop its delegate's listing with `[skills] include_instructions = false` and disable skills, but cannot turn on what the parent turned off.
 - **Controls:** `policy.allow_implicit_invocation: false` in `agents/openai.yaml` hides a skill from the listing and keeps `$name`; `[skills] include_instructions = false` removes the listing; `project_doc_fallback_filenames`.
 
+For local skills, apply the last matching `[[skills.config]]` rule by exact name or absolute `SKILL.md` path. Check [Codex skill configuration](https://developers.openai.com/codex/skills/) for selector semantics. The analyzer estimates project instructions up to `project_doc_max_bytes` and reports original file sizes when truncated. It cannot observe the final runtime catalog.
+
 ## pi
 
 - **Session start:** one context file from `~/.pi/agent/`, then the first of `AGENTS.override.md`, `AGENTS.md`, and `CLAUDE.md` in each directory from the working directory up to the filesystem root, so a directory with both loads only `AGENTS.md`. `SYSTEM.md` replaces the system prompt and `APPEND_SYSTEM.md` extends it. Skills are listed from `~/.pi/agent/skills`, `~/.agents/skills`, `.pi/skills`, and `.agents/skills`.
 - **On invocation:** the model reads `SKILL.md`; `/skill:name` inlines it. One read returns at most 2,000 lines or 50 KB and gives the offset to continue.
-- **Delegates:** none built in.
+- **Delegates:** the analyzer does not estimate startup costs for pi subagents. Check the session's configuration for how it starts them.
 - **Controls:** `disable-model-invocation: true`; prompt templates in `.pi/prompts/` cost nothing until invoked.
 
 ## Gemini CLI

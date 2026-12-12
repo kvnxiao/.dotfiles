@@ -45,7 +45,7 @@ During active brainstorming, use conversation-only research assignments under [r
 Outside active brainstorming, when durable research is authorized:
 
 1. Scope cohesive topics from the user's interests, objective, and requested depth. Clarify materially different interpretations; do not require an interview when the request is clear. Group related questions and reuse existing topic documents.
-2. Assign one `spec-researcher` research agent per independent topic, at most three at a time. If the named profile is unavailable, assign an available agent the same [research contract](references/research.md); research in-session when delegation is unavailable. Give each the objective, relevant questions, requested depth, output path, and today's date. Do not assign concurrent writers to the same document.
+2. Assign one `spec-researcher` research agent per independent topic, at most three at a time. If the named profile is unavailable, assign an available agent the same [research contract](references/research.md). Give each the objective, relevant questions, requested depth, output path, and today's date. Do not assign concurrent writers to the same document.
 3. Read each returned synthesis; open detail only where the research objective or a decision needs it.
 4. Keep the research directory's `README.md` as a concise topic index. When consolidating or replacing documents, preserve relevant evidence and repair affected links in the same change; do not create a historical correction index.
 
