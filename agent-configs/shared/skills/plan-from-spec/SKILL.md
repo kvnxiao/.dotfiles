@@ -24,7 +24,7 @@ This skill writes a plan set that implementer sessions can execute without the c
 3. Before writing plans or state, validate the spec, its dependencies and the research index from the repository root.
 
    ```sh
-   uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --fingerprint
+   uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md> --fingerprint
    ```
 
    Pass `--research <dir>` when the project stores research outside `docs/research/`. Apply these rules each time you run the checker.
@@ -67,7 +67,7 @@ If the plan set already exists, amend it under the format's amendment rules inst
 3. After reconciling the plan with the approved spec, repeat the fingerprint check from section 1. If the fingerprint changed, reconcile the changed obligations before proceeding. Copy the verified `spec-baseline` field into the root plan and check the plans from the repository root.
 
    ```sh
-   uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug>
+   uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug>
    ```
 
    Fix plan errors and warnings about unlisted children or missing task state within the authorized scope. For each coverage gap, assign the requirement to a plan or explain its exclusion in the root plan's `out-of-scope` list. Rerun the check after corrections.

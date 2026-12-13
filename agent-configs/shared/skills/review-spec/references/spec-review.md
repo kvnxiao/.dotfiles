@@ -28,7 +28,7 @@ Apply the checks below to the changed text and its interactions with the passage
 - **Reconstructed contracts:** Apply [reconciliation.md](reconciliation.md) to supplied repository evidence. Check that consequential claims have traceable support or an explicit user decision, and that observations, inferred intent, and approved requirements remain distinct. Flag a contradicted guarantee, an unsupported business purpose, or an unexamined boundary presented as established. Use targeted source inspection where needed; report the limits of the investigation rather than claiming repository-wide conformance.
 - **Document boundaries:** Apply [documentation boundaries](../../write-spec/references/document-boundaries.md) to concrete violations encountered in scope. Distinguish excluded spec history from relevant dated evidence and public decision knowledge; do not add a separate relevance pass.
 - **Diagrams:** Report a diagram that disagrees with its prose, and a table that repeats a diagram that lists every transition.
-- **Structure:** Inspect supplied results from `uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md>`, with `--research <dir>` when research lives outside `docs/research/`. Report errors and unresolved warnings. If results are missing or stale, report the check as pending for the coordinator; do not repeat its checks by hand.
+- **Structure:** Inspect supplied results from `uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md>`, with `--research <dir>` when research lives outside `docs/research/`. Report errors and unresolved warnings. If results are missing or stale, report the check as pending for the coordinator; do not repeat its checks by hand.
 
 ## Report
 

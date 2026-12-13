@@ -27,7 +27,7 @@ A request to implement authorizes edits within the plan's scope; commits, pushes
 3. Print the progress and the next task from the repository root, resolving the root plan's `spec` path relative to the root plan:
 
    ```sh
-   uv run "$HOME/.agents/skills/review-spec/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug> --status
+   uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug> --status
    ```
 
    If the script cannot run, print its stderr and stop. Return `Needs spec` for errors in the spec, its areas or any cited dependency. Return `Needs plan` only when all errors concern the plans or state files, including missing task state or a changed `spec-baseline`. A change in any cited spec can invalidate that baseline. Leave reconciliation to `plan-from-spec`.
