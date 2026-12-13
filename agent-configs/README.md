@@ -34,8 +34,15 @@ definitions set the model, effort, and available permissions:
 | Claude Code | [reviewer.md](claude-code/agents/reviewer.md) | [reviewer-deep.md](claude-code/agents/reviewer-deep.md) |
 | Antigravity | [reviewer.md](agy/agents/reviewer.md)         | [reviewer-deep.md](agy/agents/reviewer-deep.md)         |
 
-Patina symlinks the definitions into each client's user-level `agents` directory. All three clients
-read the shared contract directly from
+Patina links `~/.codex/agents` to the entire [Codex agents directory](codex/agents/). Codex CLI
+0.177.3 on Windows lists agents whose TOML files are symlinks but refuses to start them. Linking the
+directory keeps each TOML file a regular file. Patina links individual agent files for Claude Code
+and Antigravity.
+
+Before replacing an existing `~/.codex/agents` directory, save any local profiles you want to keep.
+After deployment, adding or editing files under `~/.codex/agents` changes the dotfiles checkout.
+
+All three clients read the shared contract directly from
 `~/.agents/skills/review-changes/references/review-execution.md`. See
 [review-changes](shared/skills/review-changes/SKILL.md) for modes and scope, and the
 [full workflow](shared/skills/review-changes/references/full-path.md) for delegation, effort, and
