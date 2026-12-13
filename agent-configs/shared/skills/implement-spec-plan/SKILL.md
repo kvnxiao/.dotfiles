@@ -24,7 +24,7 @@ A request to implement authorizes edits within the plan's scope; commits, pushes
    - If several sets exist and none was named, ask which.
    - If none exists, return `Needs plan`.
 2. If the root plan is not `status: ready`, return `Needs plan`.
-3. Print the progress and the next task from the repository root, resolving the root plan's `spec` path relative to the root plan:
+3. Print the progress and the next task from the repository root, resolving the root plan's `spec` path relative to the root plan. Use the [checker](../review-spec/scripts/check_spec.py) from the sibling `review-spec` skill.
 
    ```sh
    uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md> --plans .plans/<spec-slug> --status
@@ -41,7 +41,7 @@ Complete the implementation and acceptance checks assigned by the plan. Missing 
 Run one plan at a time, and give all of its unfinished tasks to one implementer, which runs them in order. Tasks in the same plan share files and context, so a new implementer for each task would reread the same instructions, plan, spec, and code.
 
 1. Select the plan's unfinished tasks that come before the first task whose recorded blocker is unresolved; the tasks after a blocked task depend on it. If no task is selected, return `Blocked`. Otherwise, set the selected tasks to `in-progress` and the plan's review to `pending` in its [state file](../plan-from-spec/references/plan-format.md#state-file).
-2. Run the selected tasks under [implementer.md](references/implementer.md). For a plan with a few small tasks, follow that contract's steps inline. Otherwise, assign one `implementer` the plan path, selected task IDs in order, spec path and `discovered` entries from this plan and its prerequisites. If the named profile is missing, give a general-purpose subagent the same contract and assignment.
+2. Run the selected tasks under [implementer.md](references/implementer.md). For a plan with a few small tasks, follow that contract's steps inline. Otherwise, give one `implementer` the absolute path to that contract, the plan path, selected task IDs in order, the spec path and `discovered` entries from this plan and its prerequisites. If `implementer` is unavailable, give a general-purpose subagent the same contract and assignment.
 3. When the implementer returns, update `discovered` with what a later task needs, consolidating overlapping or obsolete instructions under the state-file rules. Then process each task's outcome in order with the table below, and keep a task incomplete until it returns Done and passes coordinator validation. The implementer stops at the first task it cannot finish:
 
    - To resume the stopped task, continue the same implementer with the answer when the host supports it, so it keeps its context. Otherwise, start a new implementer with the remaining tasks and the updated `discovered` entries.

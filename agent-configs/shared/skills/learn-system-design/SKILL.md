@@ -15,13 +15,13 @@ For booking or scarce-inventory questions, read [reservation patterns](reference
 
 When selecting infrastructure, read [technology selection](references/technology-selection.md). Name concrete products and relevant modes, and explain role-specific alternatives when they affect the choice.
 
-For diagrams, read [architecture diagram rules](references/diagram-patterns.md), then the installed `diagram-design` skill and only the references for the selected figure types. Resolve it through the skill catalog or global skills directory; report a missing dependency. Use the settled white, hand-drawn style without reopening style setup. The canvas contract takes precedence over conflicting diagram defaults.
+For diagrams, follow the [architecture diagram rules](references/diagram-patterns.md). If `diagram-design` is available, consult only its guidance for the selected figure types. Use the white, hand-drawn style without asking the user to choose a style. The canvas contract takes precedence over conflicting diagram defaults.
 
 Initialize a bundle and fill its `solution.json` using [renderer commands](references/renderer.md). Use terse bullet fragments on the board, with fuller explanations in contextual Notes callouts anchored to the newly introduced idea. Reveal at most one section per step, grouping related records when that improves pacing; use the explicit reveal schedule. Arrange functional and non-functional requirements in the first column, core entities above APIs in the second, and diagrams on the right. Start with minimal entity fields and evolve them through explicit step updates. Keep the board regions fixed while adapting the reveal order to the prompt. Introduce a baseline before deep dives, and reveal entities and interfaces when the explanation needs them. The schema fixes content modules; the model supplies reasoning and diagram data. Reuse saved content for an exact rebuild. Edit JSON for content revisions; do not regenerate the viewer or write board HTML.
 
 ## Change the viewer
 
-Only when changing controls, styling, or layout, read [canvas contract](references/canvas-contract.md), [Excalidraw source findings](references/excalidraw-research.md), and the installed `make-interfaces-feel-better` skill with its relevant references. Report a missing dependency. Keep Excalifont on the main canvas, and Nunito in Notes and application chrome, with both fonts and licenses embedded. Apply shared viewer fixes to the skill source and explicitly refresh affected bundles.
+Only when changing controls, styling, or layout, read the [canvas contract](references/canvas-contract.md) and [Excalidraw source findings](references/excalidraw-research.md). If `make-interfaces-feel-better` is available, consult its relevant guidance. Keep Excalifont on the main canvas, and Nunito in Notes and application chrome, with both fonts and licenses embedded. Apply shared viewer fixes to the skill source and explicitly refresh affected bundles.
 
 ## Build and deliver
 

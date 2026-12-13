@@ -1,5 +1,38 @@
 # Agent configuration
 
+## Use the skills and subagents in a repository
+
+Copy the contents of [shared/skills](shared/skills/) into the skills directory for each client your
+team uses. Keep the skill folders together, including their scripts, references and assets. Some
+skills link to their neighbors. Copy the matching agent files into the agents directory. Use the
+source files here so the copies contain no links to a personal dotfiles checkout.
+
+| Client             | Project skills    | Project agents    | Agent source                                      |
+| ------------------ | ----------------- | ----------------- | ------------------------------------------------- |
+| Codex              | `.agents/skills/` | `.codex/agents/`  | [Codex TOML files](codex/agents/)                 |
+| Claude Code        | `.claude/skills/` | `.claude/agents/` | [Claude Code Markdown files](claude-code/agents/) |
+| Google Antigravity | `.agents/skills/` | `.agents/agents/` | [Antigravity Markdown files](agy/agents/)         |
+| pi coding agent    | `.agents/skills/` | —                 | Skills only                                       |
+
+You can use the collection without Patina or any personal skills. Workflows that run scripts still
+need their listed tools. For example,
+[learn-system-design](shared/skills/learn-system-design/SKILL.md) builds offline whiteboards with
+`uv` and Node.js. Check that the models in the agent files are available to your team. Start a fresh
+session after copying.
+
+If a personal skill shares a name with a project skill, check which copy the client selected.
+[Codex can list both copies](https://learn.chatgpt.com/docs/build-skills).
+[Claude Code runs the personal skill first](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)
+for a same-named slash command, while
+[project subagents take priority over personal ones](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope).
+To select the project workflow explicitly, ask the agent to read and follow the repository's
+`SKILL.md` by path.
+
+Each coordinating skill passes the path to its subagent's instructions, called the contract. When
+invoked without a path, the subagent looks for the contract in the named skill and prefers the
+repository copy. If the selected contract is missing or unreadable, the subagent reports the problem
+and stops.
+
 ## Codex configuration
 
 The [Patina](https://github.com/kvnxiao/patina) dotfile manager symlinks
@@ -24,9 +57,9 @@ Launches without the local profile can write local state into the shared base fi
 
 ## Reviewer agents
 
-All three clients use the
-[shared reviewer contract](shared/skills/review-changes/references/review-execution.md). The client
-definitions set the model, effort, and available permissions:
+Codex, Claude Code and Antigravity use the
+[shared reviewer contract](shared/skills/review-changes/references/review-execution.md). The agent
+definitions select a model and, where supported, a reasoning effort.
 
 | Client      | Standard profile                              | Deep profile                                            |
 | ----------- | --------------------------------------------- | ------------------------------------------------------- |
@@ -42,16 +75,15 @@ and Antigravity.
 Before replacing an existing `~/.codex/agents` directory, save any local profiles you want to keep.
 After deployment, adding or editing files under `~/.codex/agents` changes the dotfiles checkout.
 
-All three clients read the shared contract directly from
-`~/.agents/skills/review-changes/references/review-execution.md`. See
-[review-changes](shared/skills/review-changes/SKILL.md) for modes and scope, and the
+See [review-changes](shared/skills/review-changes/SKILL.md) for modes and scope, and the
 [full workflow](shared/skills/review-changes/references/full-path.md) for delegation, effort, and
 acceptance rules.
 
-Codex uses the built-in `:read-only` profile by default. Claude Code excludes editing and delegation
-tools but retains Bash for diff inspection, so its read-only behavior also depends on the shared
-instructions. The session that starts a Codex agent can override its permissions. Explicit Claude
-model overrides can override the definition's model.
+[Codex subagents inherit permissions from the parent session](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+Claude Code excludes editing and delegation tools from reviewers but retains Bash for diff
+inspection. Both clients rely on the reviewer contract to keep reviews read-only when the tools
+permit writes. An explicit model choice in Claude Code can take precedence over the agent
+definition.
 
 Claude Code's bundled `code-review` and `simplify` skills are set to `user-invocable-only` in
 [settings.json](claude-code/settings.json). They remain available as slash commands and are hidden
@@ -94,7 +126,7 @@ Antigravity 1.5.9 does not load an agent file whose `model` is a model ID such a
 The [write-spec](shared/skills/write-spec/SKILL.md),
 [reconstruct-spec](shared/skills/reconstruct-spec/SKILL.md), and
 [implement-spec-plan](shared/skills/implement-spec-plan/SKILL.md) skills use researcher and
-implementer agents. Each definition sets the model and permissions and points at a shared contract:
+implementer agents. Each definition names the role's shared contract.
 
 | Client      | Researcher                                                  | Implementer                                         |
 | ----------- | ----------------------------------------------------------- | --------------------------------------------------- |
@@ -105,10 +137,9 @@ implementer agents. Each definition sets the model and permissions and points at
 The researcher investigates one cohesive topic and its relevant questions under the
 [research contract](shared/skills/write-spec/references/research.md). The implementer edits code for
 the assigned tasks of one plan under the
-[implementer contract](shared/skills/implement-spec-plan/references/implementer.md). Both write
-files, so Codex runs them in the `workspace-write` sandbox and Claude Code grants them `Write` and
-`Edit`. The Codex researcher also has network access for package and API probes. As with the
-reviewers, the parent session's runtime permissions can override the Codex sandbox.
+[implementer contract](shared/skills/implement-spec-plan/references/implementer.md). Claude Code
+grants both agents `Write` and `Edit`. In Codex, the parent session must allow any required writes
+and network access for package or API probes.
 
 Use `write-spec` for a proposed project, capability, or known contract change. Amendments can
 reconcile existing code, compatibility obligations, and changes implemented before their spec
@@ -135,11 +166,10 @@ fingerprint omitted linked specs, reconcile it once before resuming. Unlinked sp
 existing fingerprints. Use `plan-from-spec` to reconcile changes and preserve completed work that
 still meets the requirements. Missing or unapproved dependencies block implementation.
 
-Run `just test-agent-skills` for the spec checker, agent analyzer, coding practice checker, and
-system design renderer regression tests. `just check` includes these suites. Coding checker tests
-use subprocess test doubles for failure paths and run disposable practice packages with the bundled
-runner. Renderer tests use temporary bundles and require Node.js; they do not test browser
-interactions.
+Run `just test-agent-skills` to check portability, the spec checker, agent analyzer, coding practice
+checker and system design renderer. `just check` includes these suites. Coding checker tests
+simulate subprocess failures and run disposable practice packages with the bundled runner. Renderer
+tests use temporary bundles and require Node.js; they do not test browser interactions.
 
 ## Agent skill reviews
 

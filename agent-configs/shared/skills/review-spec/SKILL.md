@@ -25,7 +25,7 @@ Record the root spec, research directory, scope, mode, applicable repository rul
 From the repository root, run the checker once for each spec in scope:
 
 ```sh
-uv run <review-spec-dir>/scripts/check_spec.py <path/to/SPEC.md>
+uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md>
 ```
 
 Pass `--research <dir>` for research outside `docs/research/`. Check that cited specs are approved before recommending approval. Report broken dependencies outside the assignment without editing them. If the checker cannot run, report its stderr and stop with validation incomplete. Otherwise, include its errors and warnings in the review assignment. A successful check establishes only the checks the script performs; it does not establish complete requirements, useful scenarios, or fidelity to repository behavior.

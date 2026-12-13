@@ -1,6 +1,6 @@
 # Excalidraw source findings
 
-Inspected 2026-10-25: local checkout `C:/Users/kvnxiao/github/excalidraw`, clean working tree, commit `b7de45e88111f5680ae4bb3c3f3541c7d3b279fe`. Treat this as evidence from that checkout, not a promise about other Excalidraw releases. This document summarizes behavior; no editor source is copied into the viewer.
+These findings apply to the clean Excalidraw checkout inspected on 2026-10-25 at commit `b7de45e88111f5680ae4bb3c3f3541c7d3b279fe`. The viewer contains no copied editor source.
 
 | Source                                                     | Finding                                                                                                                             | Read-only viewer application                                                                                                                                                  |
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

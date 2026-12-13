@@ -21,7 +21,7 @@ This skill writes a plan set that implementer sessions can execute without the c
    | No spec, `status: draft`, or open questions | Return `Needs spec`. |
    | `status: approved`                          | Continue.            |
 
-3. Before writing plans or state, validate the spec, its dependencies and the research index from the repository root.
+3. Before writing plans or state, validate the spec, its dependencies and the research index from the repository root. Use the [checker](../review-spec/scripts/check_spec.py) from the sibling `review-spec` skill.
 
    ```sh
    uv run "<review-spec-dir>/scripts/check_spec.py" <path/to/SPEC.md> --fingerprint

@@ -9,7 +9,7 @@ For a Markdown input, derive the output directory by removing the final `.md` ex
 Initialize that empty output directory:
 
 ```sh
-uv run <skill-dir>/scripts/init.py <question-name> --title "Question title"
+uv run "<skill-dir>/scripts/init.py" <question-name> --title "Question title"
 ```
 
 The initializer copies the viewer, fonts, licenses, schema, and rendering scripts. It creates `solution.json` with module placeholders and empty content fields. Remove irrelevant optional phases and leave out-of-scope entity or interface arrays empty; explain those omissions in the opening Notes. It refuses a nonempty destination instead of overwriting another presentation. It does not invent a solution or copy the question.

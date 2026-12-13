@@ -19,6 +19,22 @@ machine configuration as dotfiles.
 - Keep Zebar widget packs in `zebar/<pack>/`. Patina links each pack directory whole, because Zebar
   serves only files whose real path is inside the pack directory.
 
+## Portable skills and subagents
+
+Write our global skills and subagents so a team can copy the collection into a repository without
+installing these dotfiles. Keep shared workflows in `agent-configs/shared/skills/` and put each
+harness's model, tool and permission settings in its own agent definitions.
+
+- Link to files relative to the instruction that uses them. For example, link to
+  `../review-spec/scripts/check_spec.py` from a sibling skill's `SKILL.md`.
+- When delegating, pass the resolved path to the subagent's instructions (its contract). For
+  standalone use, name the skill and contract, such as
+  `review-changes/references/review-execution.md`, and prefer the repository copy.
+- Keep personal installation paths out of workflows. Put deployment paths in `patina.toml` and make
+  third-party skills optional when the collection can supply the required guidance.
+- Run `just test-agent-skills` after changing the collection. Check that the affected workflow works
+  with only the repository copies available.
+
 ## Zebar widgets
 
 Write every Zebar widget in SolidJS and TypeScript, built by Vite into the pack's `dist/`. Follow

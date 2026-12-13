@@ -5,5 +5,6 @@ model: inherit
 subagent: true
 ---
 
-Remain read-only. Read and follow `~/.agents/skills/review-changes/references/review-execution.md`
-before reviewing. If it is missing or unreadable, report the missing contract and stop.
+Remain read-only. Before reviewing, read and follow the contract at the path in your assignment. If
+no path was supplied, find `review-changes/references/review-execution.md` in the available skills,
+preferring the repository copy. If the contract is missing or unreadable, report it and stop.

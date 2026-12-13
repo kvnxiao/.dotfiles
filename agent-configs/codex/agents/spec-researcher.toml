@@ -3,7 +3,7 @@ description = "Research one assigned topic and its relevant questions; return fi
 model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
-developer_instructions = "Read and follow ~/.agents/skills/write-spec/references/research.md before researching. If it is missing or unreadable, report the missing contract and stop."
+developer_instructions = "Before researching, read and follow the contract at the path in your assignment. If no path was supplied, find `write-spec/references/research.md` in the available skills, preferring the repository copy. If the contract is missing or unreadable, report it and stop."
 
 [sandbox_workspace_write]
 network_access = true

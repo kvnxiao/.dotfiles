@@ -25,7 +25,7 @@ Read [investigation.md](references/investigation.md) and investigate by user wor
 
 Keep a conversation-level coverage map of the in-scope capabilities, inspected evidence, candidate requirements, conflicting claims, and remaining unknowns. Revisit it as findings change the investigation. Do not claim completeness from a file inventory, passing tests, or an overview alone.
 
-For independent topics, use one `spec-researcher` research agent per cohesive area, at most three concurrently. If the named profile is unavailable, assign an available agent the same research contract. Pass the repository baseline, relevant questions, depth, today's date, the active brainstorm state, and the [research contract](../write-spec/references/research.md). During brainstorming, require conversation-only findings. Include the investigation guidance and require evidence locations, applicability limits, and decisions needed from the user. Researchers return facts to the coordinator; the coordinator owns the cross-area synthesis and questions.
+For independent topics, use one `spec-researcher` per cohesive area, at most three concurrently. If `spec-researcher` is unavailable, give another subagent the same research contract. Pass the repository baseline, relevant questions, depth, today's date, the active brainstorm state, and the absolute path to the [research contract](../write-spec/references/research.md). During brainstorming, require conversation-only findings. Include the investigation guidance and require evidence locations, applicability limits, and decisions needed from the user. Researchers return facts to the coordinator. The coordinator owns the cross-area synthesis and questions.
 
 ## 3. Resolve intent with the user as research proceeds
 

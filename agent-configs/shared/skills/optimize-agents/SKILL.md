@@ -31,7 +31,7 @@ Choose the investigation depth separately. Greater depth never authorizes edits.
 Run the analyzer from this skill's directory; it prints to stdout:
 
 ```sh
-uv run <skill-dir>/scripts/analyze.py <repo-root> [--exclude <glob>]... [--only <path>]... [--agent-root HOST=PATH]... [--all]
+uv run "<skill-dir>/scripts/analyze.py" <repo-root> [--exclude <glob>]... [--only <path>]... [--agent-root HOST=PATH]... [--all]
 ```
 
 Pass `--exclude` for each generated path the target names. Globs match resolved paths. Detectors skip excluded files, but cost estimates still include them. Pass `--only` to limit findings to a named subset. The analyzer still scans the repository for context and costs. Default output groups repeated findings. Use `--all` for individual rows and possible test fixtures. The analyzer identifies agents from host directories and deployed links. For an undeployed source, pass a repository directory such as `--agent-root antigravity=agent-configs/agy/agents`. A mapping affects comparisons only. Resolve ambiguous definitions before comparing bodies.

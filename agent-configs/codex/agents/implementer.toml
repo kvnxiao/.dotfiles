@@ -3,4 +3,4 @@ description = "Implement the assigned tasks of one plan from a spec-derived plan
 model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
-developer_instructions = "Read and follow ~/.agents/skills/implement-spec-plan/references/implementer.md before implementing. If it is missing or unreadable, report the missing contract and stop."
+developer_instructions = "Before implementing, read and follow the contract at the path in your assignment. If no path was supplied, find `implement-spec-plan/references/implementer.md` in the available skills, preferring the repository copy. If the contract is missing or unreadable, report it and stop."

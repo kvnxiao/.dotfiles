@@ -8,7 +8,7 @@ Use a white background and dark text. Generate SVG vectors with the pinned, bund
 
 Keep labels concise and directions unambiguous. Center the primary architecture path vertically within its reserved diagram bounds, with dependencies above and below. Use separate angled straight connectors rather than orthogonal fan-out trunks. This diagram composition does not recenter the board, text sections, or camera on step changes. Preserve component positions and identities across architecture states where practical. Replace changed architecture in the same right-side region. Use focused subdiagrams when the complete architecture would become unreadable.
 
-Apply Diagram Design's node and connector limits to focused figures, not the entire whiteboard. Avoid shadows inside figures; use interface elevation where it distinguishes controls. Give each SVG unique title/description ID prefixes and accessible naming. Do not render the whole presentation as a raster image.
+Apply the [schema's graph limits](../assets/solution.schema.json) to each focused figure. Avoid shadows inside figures. Use elevation to distinguish interface controls. Give each SVG unique title/description ID prefixes and accessible naming. Do not render the whole presentation as a raster image.
 
 Keep the fitted board within a horizontal monitor viewport, allowing varied font sizes by content role. Use compact bullet fragments in every main-board text section; reserve full sentences, tables, and long explanations for study notes or the original question. Keep assumptions and exclusions in the relevant study notes rather than extending the requirements column. Constrain diagram and note height; use scrollable notes instead of stretching the board downward. Do not shrink all text to compensate for verbose content.
 
@@ -68,7 +68,7 @@ Make the artifact usable through `file://` with networking disabled. Embed data 
 
 Use semantic DOM text and accessible controls even when SVG draws architecture. Provide meaningful diagram descriptions and textual explanations of important flows. Keep hidden future content out of keyboard navigation and the accessibility tree. If browser storage is used, tolerate denied storage without breaking the presentation.
 
-Respect reduced motion by changing camera and diagram state immediately. Step navigation must remain available. Prefer static diagram states over Diagram Design's animation controller; canvas state changes are application navigation.
+Respect reduced motion by changing camera and diagram state immediately. Step navigation must remain available. Prefer static diagram states for each step.
 
 Provide readable no-JavaScript and print fallbacks with final board content and study notes in document order. Avoid printing a clipped viewport or shrinking an entire board to illegible text. Reuse authored content where possible so fallback explanations stay consistent.
 

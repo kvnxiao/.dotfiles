@@ -59,7 +59,7 @@ Save a JSON array with one record per run in disposable storage when permitted. 
 - Include observed `tokens`, `tools` (tool calls), `seconds` and `user_turns` when available. Omit unknown metrics. Use consistent counting rules within each pair.
 
 ```sh
-uv run <skill-dir>/scripts/evaluate.py <results.json> [--cases <cases.json>]
+uv run "<skill-dir>/scripts/evaluate.py" <results.json> [--cases <cases.json>]
 ```
 
 The scorer prints JSON. Exit 0 means it processed the input. Exit 2 means it could not read or validate it. Report the error and correct the input before interpreting results.

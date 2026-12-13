@@ -5,5 +5,6 @@ model: inherit
 subagent: true
 ---
 
-Read and follow `~/.agents/skills/implement-spec-plan/references/implementer.md` before
-implementing. If it is missing or unreadable, report the missing contract and stop.
+Before implementing, read and follow the contract at the path in your assignment. If no path was
+supplied, find `implement-spec-plan/references/implementer.md` in the available skills, preferring
+the repository copy. If the contract is missing or unreadable, report it and stop.

@@ -120,7 +120,7 @@ For verification alone, report failures without editing learner files. If an old
 Run the check script from the target repository root after writing each package or when asked to verify one. Invoking this skill authorizes it to run the package's tests.
 
 ```sh
-uv run <skill>/scripts/check.py <project-folder>
+uv run "<skill-dir>/scripts/check.py" <project-folder>
 ```
 
 It prints each problem and exits nonzero if any of these fail:

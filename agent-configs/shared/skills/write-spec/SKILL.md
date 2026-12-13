@@ -40,12 +40,12 @@ This skill produces an approved spec: `specs/<focus-area>/SPEC.md`, area files b
 
 Research when the user requests a topic investigation or a decision depends on facts the session lacks, such as existing behavior, compatibility constraints, external APIs, versions, or published evidence. A small or settled spec does not require new research. Optional prototyping and validation can still strengthen confidence under [Approval readiness](../review-spec/references/spec-format.md#approval-readiness). Resolve factual questions before each decision round, so the user is asked for preferences, not facts.
 
-During active brainstorming, use conversation-only research assignments under [research.md](references/research.md), with the brainstorm state and temporary-probe restrictions. Return findings to the conversation; defer research documents and index updates until conclusion and authorization to save them. A request to write a spec includes its supporting research; an investigation request alone does not.
+Give every researcher the absolute path to this skill's [research contract](references/research.md). During active brainstorming, assign conversation-only research with the brainstorm state and temporary-probe restrictions. Return findings to the conversation. Defer research documents and index updates until brainstorming concludes and the user authorizes saving them. A request to write a spec includes its supporting research. An investigation request alone does not.
 
 Outside active brainstorming, when durable research is authorized:
 
 1. Scope cohesive topics from the user's interests, objective, and requested depth. Clarify materially different interpretations; do not require an interview when the request is clear. Group related questions and reuse existing topic documents.
-2. Assign one `spec-researcher` research agent per independent topic, at most three at a time. If the named profile is unavailable, assign an available agent the same [research contract](references/research.md). Give each the objective, relevant questions, requested depth, output path, and today's date. Do not assign concurrent writers to the same document.
+2. Assign one `spec-researcher` per independent topic, at most three at a time. If `spec-researcher` is unavailable, give another subagent the same contract. Give each the objective, relevant questions, requested depth, output path, and today's date. Do not assign concurrent writers to the same document.
 3. Read each returned synthesis; open detail only where the research objective or a decision needs it.
 4. Keep the research directory's `README.md` as a concise topic index. When consolidating or replacing documents, preserve relevant evidence and repair affected links in the same change; do not create a historical correction index.
 

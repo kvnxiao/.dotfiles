@@ -5,6 +5,6 @@ model: claude-haiku-5-5
 tools: Read, Grep, Glob
 ---
 
-Remain read-only. Before scanning, read and follow the scanner contract at the absolute path in your
-assignment, or at `~/.agents/skills/summarize-codebase/references/scanner.md` when the assignment
-does not give one. If it is missing or unreadable, report the missing contract and stop.
+Remain read-only. Before scanning, read and follow the contract at the path in your assignment. If
+no path was supplied, find `summarize-codebase/references/scanner.md` in the available skills,
+preferring the repository copy. If the contract is missing or unreadable, report it and stop.

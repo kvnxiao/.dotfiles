@@ -60,6 +60,7 @@ setup-hooks:
 
 ruff := "uvx ruff@0.17.3"
 ty := "uvx ty@0.0.95"
+markdown_it := "markdown-it-py==4.0.0"
 
 # Apply repository fixes
 fix:
@@ -76,10 +77,11 @@ check:
     just test-agent-skills
 
 test-agent-skills:
+    uv run --no-project --managed-python --python 3.15 --with {{markdown_it}} -m unittest discover -s agent-configs/tests -p 'test_*.py'
     uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/review-spec/scripts -p 'test_*.py'
     uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/optimize-agents/scripts -p 'test_*.py'
     uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/learn-coding-dsa/scripts -p 'test_*.py'
-    uv run --no-project --managed-python --python 3.15 --with markdown-it-py==4.0.0 --with jsonschema==4.23.0 -m unittest discover -s agent-configs/shared/skills/learn-system-design/scripts -p 'test_*.py'
+    uv run --no-project --managed-python --python 3.15 --with {{markdown_it}} --with jsonschema==4.23.0 -m unittest discover -s agent-configs/shared/skills/learn-system-design/scripts -p 'test_*.py'
 
 # Full setup: deploy + platform-specific setup
 [windows]
