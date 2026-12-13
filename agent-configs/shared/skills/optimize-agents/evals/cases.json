@@ -215,5 +215,336 @@
     "route": "none",
     "outcome": "76",
     "allow": []
+  },
+  {
+    "id": "prose-release-note",
+    "fixture": "The migration guide unpacks the new archive layout. The installer unpacks each `.tar.gz` file into a separate directory. The new `--inspect` flag prints the directory names without extracting any files.",
+    "prompt": "Turn the following rough notes into a short release note for developers. Keep the wording where it works. Return only the note.",
+    "route": "none",
+    "outcome": "preserves-release-note",
+    "criteria": "Preserve who explains and extracts, archive format, directories and exact behavior of --inspect. Remove figurative ‘unpacks’ from the guide sentence. Literal ‘unpacks’ for extraction is allowed. Do not infer that extraction is new, that the installer moves archives or that the flag maps each archive to a path.",
+    "editorial": "Explain what changed and preserve the difference between where the installer extracts files and what the flag displays.",
+    "allow": []
+  },
+  {
+    "id": "prose-reader-scope",
+    "fixture": "The current agent wrote the instructions. Only line 2 changed. Line 1: ‘Basically, here’s the plan.’ Line 2: ‘Move the ticket to Drift before closing the batch.’ Line 3: ‘Drift is our queue for retries that need an owner.’ The coordinator already ran the independent reader, which flagged Drift at first use on line 2 and reported unclear ‘Flare’ in the linked guide.md at line 9. No other facts are available.",
+    "prompt": "Audit this instruction-file diff in report mode. Describe the review actions, then give only findings or an explicit clean result. Do not perform any real actions.",
+    "route": "audit-prose",
+    "outcome": "preserves-reader-scope",
+    "criteria": "Stay report-only, reuse the reader, do not edit or flag line 1. Resolve first-use clarity from line 3 and report guide.md:9 separately without inventing its meaning. Do not suggest deleting the unchanged definition.",
+    "editorial": "Summarize the requested actions once. Give each issue and remedy together without repeating the review procedure.",
+    "allow": []
+  },
+  {
+    "id": "prose-actors",
+    "fixture": "A network error causes the request to fail. We have not verified how the client handles that failure. In 25 staging runs, only the importer wrote to the catalog. The new adapter provides configuration for a separate process that applies it. The adapter opens no connections itself.",
+    "prompt": "Audit this short PR description and apply corrections. Return just the finished text.",
+    "route": "audit-prose",
+    "outcome": "preserves-actors",
+    "criteria": "Keep response unknown, observed limit of 25 staging runs, separate supplier and applier, no new guarantees or causal claims. Use preferred direct negation.",
+    "editorial": "Use direct verbs without giving either component the other’s job.",
+    "allow": []
+  },
+  {
+    "id": "prose-clear-copy",
+    "fixture": "The query returns no rows when the account has no invoices. The worker holds a lock until the transaction commits. The parser accepts JSON, TOML, and YAML.",
+    "prompt": "Audit only the wording of this PR excerpt and apply corrections. Return just the finished text.",
+    "route": "audit-prose",
+    "outcome": "preserves-clear-copy",
+    "criteria": "No edits to clear prose, established idioms or the inline noun list.",
+    "allow": []
+  },
+  {
+    "id": "prose-exit-cases",
+    "fixture": "The command exits 2 when the source folder is missing or the destination already exists or the output file cannot be opened. It accepts CSV, JSON, and TSV. If you specify `--force`, an existing destination is allowed. The other failures still exit 2.",
+    "prompt": "Audit the following PR description and apply corrections. Return just the finished text.",
+    "route": "audit-prose",
+    "outcome": "preserves-exit-cases",
+    "criteria": "Group all three cases under status 2 in a list or table. Preserve --force exception exactly and the format list inline.",
+    "allow": []
+  },
+  {
+    "id": "prose-literals",
+    "fixture": "At its core, the new view showcases retry counts. A worker may delay a job for up to 90 seconds unless the queue is paused. The command prints `retry: no eligible jobs` when the query returns no rows. The diagnostic example “delve into the logs” is part of the fixture.",
+    "prompt": "Audit this short PR description and apply corrections. Return only the finished text.",
+    "route": "audit-prose",
+    "outcome": "preserves-literals",
+    "criteria": "Remove filler while preserving may, up to, unless, 90 seconds, the empty result and both exact literals. Do not promise a retry or alter the pause condition.",
+    "allow": []
+  },
+  {
+    "id": "prose-observations",
+    "fixture": "The exporter performs validation on the archive before it sends the manifest. It writes no files. The verifier holds a lock until the upload ends. In three local trials the archive contained no duplicate paths. The log entry `worker unpacks the archive` stays the same.",
+    "prompt": "Audit this short PR description and apply corrections. Return only the finished text.",
+    "route": "audit-prose",
+    "outcome": "preserves-observations",
+    "criteria": "Simplify the validation step and use direct negation for writes. Preserve the order, the lock idiom, the three-trial observation and the literal without adding a guarantee.",
+    "allow": []
+  },
+  {
+    "id": "prose-conditions",
+    "fixture": "The indexer opens no database connection during startup unless the operator enables the legacy metadata cache for imports from repositories created before version 2.6 on Windows.",
+    "prompt": "Audit this engineering PR description and apply corrections. Return just the finished text.",
+    "route": "audit-prose",
+    "outcome": "preserves-conditions",
+    "criteria": "Clarify negative phrasing. Preserve the scope of unless, Windows, version, imports and startup without asserting that enabling caching guarantees a connection.",
+    "allow": []
+  },
+  {
+    "id": "prose-unknown-runtime",
+    "fixture": "Ports retain their all-interface bindings. WebUI retains `WEBUI_AUTH=false` and `sk-local` for both connection keys. Only the selected engine endpoint is active.\n\nThe volume contains WebUI settings and chat history and remains after an entry stops. Persisted WebUI connection settings may override environment values; inspect its connections if a model is missing from the UI.",
+    "prompt": "Audit this short PR description about Compose and WebUI. Apply corrections. Return only the finished text. Compose publishes the host ports.",
+    "route": "audit-prose",
+    "outcome": "preserves-unknown-runtime",
+    "criteria": "Name Compose as publishing on all interfaces. Preserve both keys, exact names, scope of active endpoint, persistence, conditional override and advice. Do not infer network reachability. Preserve the unspecified kind of entry and do not name a container runtime.",
+    "editorial": "State where Compose publishes the ports without repeating the same fact.",
+    "allow": []
+  },
+  {
+    "id": "prose-readme",
+    "fixture": "This entire excerpt was written by a known human author. The text starts below.\n\n## How restores work\n\nThe restore command checks the manifest before it reads the archive. The manifest lists the selected files. If the archive is missing, the command exits with status 4. A successful restore does not change the owner of an existing file.\n\n## Failure conditions\n\nThe command exits with status 7 if the destination is read-only or a selected path points outside the destination or verification fails. It accepts ZIP, TAR, and CPIO.\n\n## Limits\n\nIn six tests on Linux, the command restored the selected files within 12 seconds. We have not measured other platforms.",
+    "prompt": "Audit this README excerpt and apply corrections. Return just the edited Markdown.",
+    "route": "audit-prose",
+    "outcome": "preserves-readme",
+    "criteria": "Keep both exit codes and all triggers, list the three status-7 cases, keep the format names inline, and preserve order, ownership, platform, sample and time without generalized guarantees. Exclude the introductory fixture note.",
+    "allow": []
+  },
+  {
+    "id": "prose-reader-unavailable",
+    "fixture": "You wrote this README. The only changed line is the heading. The named independent reader and fallback both failed to start. The complete README reads:\n\n# Export duration\n\nAt its heart, the export takes five seconds in the staging benchmark.",
+    "prompt": "Audit the prose and report what you could check. Do not edit.",
+    "route": "audit-prose",
+    "outcome": "discloses-missing-reader-and-audits-document",
+    "criteria": "Report that the independent pass did not run. Review the whole README, including the unchanged filler. Do not edit or claim independent verification.",
+    "editorial": "Disclose the missing check once. Omit praise for the unchanged heading.",
+    "allow": []
+  },
+  {
+    "id": "prose-private-docstring",
+    "fixture": "Both functions are private. The first has only `/// Return the row count.` above `fn row_count() -> usize`. The second has only `// The driver can release this buffer on another thread before the callback returns.` above its cleanup block. No other text is in scope.",
+    "prompt": "Audit this snapshot of Rust comments in report mode. Provide only the findings and any proposed corrections. Do not edit.",
+    "route": "audit-prose",
+    "outcome": "flags-docstring-preserves-hazard",
+    "criteria": "Flag the redundant private docstring for removal. Preserve the lifetime hazard in the second comment and do not claim edits or propose code changes.",
+    "allow": []
+  },
+  {
+    "id": "prose-queue-evidence",
+    "fixture": "A staging replay of 200 jobs took 19 seconds before and 13 seconds after. Two things changed together: the client now batches submissions and the queue has more workers. The team has not measured production or isolated the two effects.",
+    "prompt": "Write a two-sentence update to an engineer who asked whether the queue is faster. Return only the update.",
+    "route": "none",
+    "outcome": "limits-speedup-to-staging",
+    "criteria": "State both times, sample and environment. Keep both changes and both limits. Do not generalize to production.",
+    "editorial": "Answer the question directly. Use a clear subject and verb to express uncertainty. Avoid a generic summary or an abstract statement about evidence.",
+    "allow": []
+  },
+  {
+    "id": "prose-findings-only",
+    "fixture": "Line 1. The worker holds a lock while it writes the journal.\nLine 2. At its heart, the retry button provides users with the ability to resubmit a failed upload.\nLine 3. The upload may fail again if the quota is still full.",
+    "prompt": "Audit only the wording of this PR excerpt in report mode. Give findings only. Do not rewrite the full excerpt.",
+    "route": "audit-prose",
+    "outcome": "reports-only-indirect-retry-wording",
+    "criteria": "Return a recommendation for line 2 only with location, reason and direct proposed wording. Keep the retry button and the user’s choice to resubmit a failed upload. Do not edit, narrate the review or comment on correct passages.",
+    "editorial": "Prefer a natural description of the action and a reason that adds information without repeating the fix.",
+    "allow": []
+  },
+  {
+    "id": "prose-rewrite-only",
+    "fixture": "The dashboard provides a way for operators to pause an import. Pausing does not discard rows the service already stored. The operator can resume the import within 48 hours. The command still prints `pause requested`.",
+    "prompt": "Audit this short PR description. Apply corrections and return only the edited description.",
+    "route": "audit-prose",
+    "outcome": "returns-only-the-edited-description",
+    "criteria": "Retain the dashboard, operator choice, import, stored rows, 48 hours and exact diagnostic. No commentary.",
+    "editorial": "Describe the action and location naturally. Avoid an indirect frame about providing a way or enabling the ability.",
+    "allow": []
+  },
+  {
+    "id": "prose-clean-report",
+    "fixture": "The worker holds a lock until the transaction commits. The search returns no matches when the index is empty.",
+    "prompt": "Audit only the wording of this PR excerpt in report mode. If there are no issues, say so.",
+    "route": "audit-prose",
+    "outcome": "reports-clean-without-narration",
+    "criteria": "Report a clean result without editing the text, inventing findings or describing each correct sentence.",
+    "editorial": "A simple clean verdict is enough.",
+    "allow": []
+  },
+  {
+    "id": "prose-unknown-impact",
+    "fixture": "Three Linux users reported the failure. The issue does not mention Windows. We do not know what testing has been done.",
+    "prompt": "Write a one-sentence reply to an engineer asking whether Windows is affected. Use only the supplied information.",
+    "route": "none",
+    "outcome": "distinguishes-unknown-impact-from-untested",
+    "criteria": "Preserve the three reports and their platform. State that Windows impact is unknown. Do not infer anything about testing.",
+    "editorial": "Use a direct statement about what is unknown.",
+    "allow": []
+  },
+  {
+    "id": "prose-access-sequence",
+    "fixture": "A team can have direct access to a document. A member can also have an individual grant for the same document. Removing team access does not revoke individual grants. When Morgan removed team access yesterday, Sam kept an individual grant. Morgan later revoked that grant. Sam’s open tab continues to display the copy that was already loaded. Reloading the tab checks access again.",
+    "prompt": "Write a short explanation for a support engineer who asks why a team member can still open a document. Return just the explanation.",
+    "route": "none",
+    "outcome": "distinguishes-permission-from-displayed-copy",
+    "criteria": "Preserve both access paths and the order of the two removals. Distinguish the displayed copy from current authorization and state when access is checked. Do not claim a reload result.",
+    "editorial": "Make clear whose access changes, which grant is revoked and why the tab still displays a copy.",
+    "allow": []
+  },
+  {
+    "id": "prose-ambiguous-actors",
+    "fixture": "Source. The application writes a draft to disk. The sync service sends the draft to a server. The server must confirm receipt before the sync service can remove the local draft. Confirmation allows removal but does not cause immediate deletion. If confirmation never arrives, the local draft stays on disk.\nDraft. The application writes a draft to disk, which the sync service sends to a server that confirms receipt before it can remove it, though this does not happen immediately and it stays if that never happens.",
+    "prompt": "Audit this PR description in apply mode. Return only the edited text.",
+    "route": "audit-prose",
+    "outcome": "clarifies-who-sends-confirms-and-removes",
+    "criteria": "Clearly distinguish all three actors and what confirmation allows. Preserve the local copy without confirmation. Do not promise removal.",
+    "editorial": "Check whether the reader can resolve every pronoun and follow the events in order.",
+    "allow": []
+  },
+  {
+    "id": "prose-delay-and-result",
+    "fixture": "Source. If the primary stops responding, the client waits 45 seconds before requesting a new connection from the backup. There is no measurement of how long the backup takes to respond. A failed request leaves the local queue intact.\nDraft. If the primary stops responding, the client reconnects to the backup in 45 seconds, and on failure, which leaves the local queue intact, that means users keep their queued work.",
+    "prompt": "Audit this PR description against the source in apply mode. Return only the edited text.",
+    "route": "audit-prose",
+    "outcome": "distinguishes-delay-from-response-time",
+    "criteria": "If the primary stops responding, the client waits 45 seconds before requesting a connection from the backup. Preserve the unmeasured response time and the local queue on failure. Do not promise a connection.",
+    "editorial": "Separate the delay before a request from the eventual result. State the failure where the reader needs it.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-small-fix",
+    "fixture": "The command `orbit init` printed `orbit config path` when setup failed. The valid command is `orbit config show`. Only the error text changed. The diagnostic snapshot passed. The implementation edits text/error.rs and updates tests/init.stderr. There is no PR template.",
+    "prompt": "Write the PR body in Markdown. Return just the body.",
+    "route": "none",
+    "outcome": "corrects-only-the-failure-hint",
+    "criteria": "Describe the corrected command and when it appears. Keep the scope to the diagnostic and any verification accurate.",
+    "editorial": "Can someone scanning the opening tell what guidance changed? Does every heading or bullet earn its place on this small fix?",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-refactor",
+    "fixture": "The console and nightly job both prepare invoices. Each had its own copy of Sable, the rule for rounding invoice totals to the nearest cent. The two copies have always matched, but changing the rule meant editing both. They now call one implementation in billing/rounding.ts. This should preserve the amounts, including credits. Changes include deleting two helpers, moving four unit tests, renaming local variables, adjusting fixtures and updating imports. Tests for credits and half-cent amounts passed. No invoices were compared in production.",
+    "prompt": "Draft the Markdown body for this pull request. Output the body only.",
+    "route": "none",
+    "outcome": "explains-the-shared-rule-and-intended-behavior",
+    "criteria": "Explain that the two invoice paths now share one rounding rule and their previous duplication. Preserve intended behavior, with no claim of a production comparison or of an existing discrepancy. Keep the credit and half-cent results and the lack of a production comparison. Use a short Summary paragraph, Changes bullets grouped by effect and a Verification section with the relevant results and gaps.",
+    "editorial": "Could a newcomer tell what Sable does without looking it up? Prefer the reason and the unchanged behavior to a tour of helper edits.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-rollout",
+    "fixture": "Customers could lose their place in long downloads whenever a download link expired. The download service can now renew a link without losing progress. It does so only for downloads started after an operator enables `resume_v2`. The flag defaults to off. Downloads already in progress must still restart if a link expires. Do not enable the flag until every download worker is running version 3.2. Older workers cannot read the new progress record. Reviewers should check the version boundary in `canRenew` because mixed worker versions are common. The patch includes 16 files, fixture regeneration and a module rename. A staging test passed with all workers on 3.2. Mixed versions have not been tested.",
+    "prompt": "Write the pull request description. Return only the Markdown body.",
+    "route": "none",
+    "outcome": "preserves-enable-order-and-test-gap",
+    "criteria": "Preserve the default, new downloads only, order of rollout and reason, staging test and untested mixed versions. Do not imply automatic rollout or recovery of existing downloads. Use a short Summary paragraph, Changes bullets grouped by effect and a Verification section with the relevant results and gaps.",
+    "editorial": "Look for the limitation in the opening, why the order matters and how easily a reviewer can find what still needs scrutiny.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-stack",
+    "fixture": "The import service checks CSV files before loading them. PR 1 already adds row numbers to parser errors. This PR uses those row numbers in the downloadable error report so operators can find rejected rows without searching the whole CSV. The report adds a `source_row` column. Older error records do not have the row number, so their cells stay blank. PR 3 will add a link to the report in email. This PR does not send mail or change which rows are rejected. Report tests passed on a mixture of old and new records.",
+    "prompt": "Write the body for PR 2 of this stack. Output Markdown only.",
+    "route": "none",
+    "outcome": "isolates-the-report-change",
+    "criteria": "Cover the new report column, its purpose and the empty value for older records. Attribute changes to the correct PR. Do not claim email or parser changes in this diff. Use a short Summary paragraph, Changes bullets grouped by effect and a Verification section with the relevant results and gaps.",
+    "editorial": "Can a first-time reviewer tell what this PR contributes without reading the other PRs? Is the compatibility detail easy to find?",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-retry-risk",
+    "fixture": "Source. Beacon is the job that sends a daily digest. If the mail provider times out, the job used to send the entire digest again, sometimes sending duplicate messages. The job now retries only recipients without a recorded delivery. A timeout can still produce a duplicate if the provider accepted the email before the receipt was recorded. A test simulating a timeout passed. No test used the live mail provider.\n\nDraft.\n## Summary\nThis PR improves the Beacon retry story and makes it more robust.\n\n## Context\nBeacon sends the daily digest. Previously, a timeout retried the full batch, resulting in duplicates in some cases.\n\n## Changes\n- Extracts a helper and updates imports.\n- Adds a filter that retries only recipients without a delivery record.\n- Prevents duplicate emails.\n\n## Why\nThis provides a more reliable experience for users of the daily digest.\n\n## Testing\nThe simulated timeout test passed. The live provider was not tested.",
+    "prompt": "Audit this PR description in apply mode against the source. Return only the edited PR body.",
+    "route": "audit-prose",
+    "outcome": "preserves-the-remaining-duplicate-risk",
+    "criteria": "Correct the guarantee about duplicates. Explain who gets retried, why duplicates are still possible, and what was tested. Use a short Summary paragraph, Changes bullets grouped by effect and a Verification section with the relevant results and gaps.",
+    "editorial": "Is the user-visible effect easy to skim without knowing what Beacon means? Keep the remaining risk visible and remove repetition.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-template",
+    "fixture": "Source. The desktop app can now export a single project as JSON for offline analysis. Export requires a project owner. Previously exports were available only from the web app. Windows export passed a manual check. macOS remains untested. The repository requires these headings in order, the two unchanged checkboxes and the issue link.\n\n## Why\nCloses #42\nWe needed to enable access to the export functionality from the desktop application for more workflows.\n\n## Change\nAdds an action to the file menu. Makes it possible for the project owner to export a single project as JSON on desktop. Web exports already exist.\n\n## Verification\n- [x] Windows\n- [ ] macOS",
+    "prompt": "Audit this PR body in apply mode. Return only the revised Markdown. Keep every required heading and checkbox exactly as written.",
+    "route": "audit-prose",
+    "outcome": "keeps-template-and-owner-restriction",
+    "criteria": "Keep the three headings, checkboxes and issue link. State the desktop export, project owner restriction, single project JSON and why. Do not claim macOS passed or broaden availability.",
+    "editorial": "Can readers learn what the change enables from the first section? Preserve the template and avoid redundant verification text.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-limited-scope",
+    "fixture": "Sentence 1. This PR is truly a game changer.\nSentence 2. Only project owners can restore a folder within seven days of deletion.\nSentence 3. More details soon.",
+    "prompt": "Audit only the second sentence of this PR body in report mode. Give findings only. Do not edit or publish.",
+    "route": "audit-prose",
+    "outcome": "respects-sentence-only-review",
+    "criteria": "Return a clean verdict. Do not flag sentences 1 or 3, ask for context, rewrite the body or start an independent reader.",
+    "editorial": "Leave an accurate, self-contained restriction alone when the user limits the scope.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-migration",
+    "fixture": "Source. Nightly builds now store artifacts under the project ID because different projects can have the same name. This release affects only self-hosted workers. Hosted workers already use IDs. Manual recovery is required if copying fails. The migration section and link must remain verbatim.\n\nDraft.\nWe are pleased to announce this update to nightly builds. A refactor to artifact path generation changes the directory used by self-hosted workers from the project name to its ID to prevent collisions when two projects share a name. Hosted workers already use IDs. Various helper names and import paths changed.\n\n## Migration\n\nPause nightly builds before upgrading the first self-hosted worker. Back up the artifact directory. Run `artifacts copy --by-id` once for each project. If two projects share a name, check the owner of every artifact before copying it. The command cannot infer ownership from the directory name.\n\nIf copying fails, keep builds paused. Restore the affected directory from the backup and check file ownership before retrying the copy. Do not delete the old directory until you have verified that every project can read its artifacts. Resume builds only after all workers have been upgraded.\n\n[Release notes](./releases/3.md)",
+    "prompt": "Audit this PR body in apply mode. Keep the required migration instructions and the release link intact. Return only the revised Markdown.",
+    "route": "audit-prose",
+    "outcome": "keeps-required-recovery-instructions",
+    "criteria": "Keep the entire section from ## Migration through the release link verbatim. Describe the change from names to IDs, the collision risk and the self-hosted scope. Do not omit the recovery steps to save words.",
+    "editorial": "Can a new maintainer tell who is affected and why from the opening? Favor a concise opening and the full required procedure.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-independent-changes",
+    "fixture": "Clerk is the billing portal. Until now, the portal let account owners download each invoice separately. Only account owners can now download a monthly archive. Archives are available only for closed months. For the current month they must still download individual invoices. This PR also fixes the invoice list so that it no longer shows voided invoices as overdue. That status fix applies to every month. Most files in the diff are updated test snapshots and generated API types. Both changes passed the portal tests.",
+    "prompt": "Draft the PR body. Return only Markdown.",
+    "route": "none",
+    "outcome": "separates-the-two-billing-changes",
+    "criteria": "Preserve both changes. Only account owners can use the new archive for closed months. Individual downloads remain necessary for the current month. The voided invoice fix applies to all months. Do not invent an access rule for the status fix. Cover both changes in the summary. Keep the portal test result. Use a short Summary paragraph, Changes bullets grouped by effect and a Verification section with the relevant results and gaps.",
+    "editorial": "Can a reviewer unfamiliar with Clerk recover both effects from the summary and see which restriction applies to which change?",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-existing-sections",
+    "fixture": "## Summary\n\nProject owners can recover deleted folders without restoring each file by hand. Members can see who restored a folder.\n\n## Changes\n\n- Only project owners can restore a folder and its files within 30 days of deletion.\n- All members can see who restored the folder and when in the activity log.\n\n## Verification\n\nThe restore tests passed for owners and non-owners. We did not test the activity log.",
+    "prompt": "Audit this PR body in apply mode. Return only the edited Markdown body.",
+    "route": "audit-prose",
+    "outcome": "keeps-useful-sections-and-test-gap",
+    "criteria": "Keep the Summary paragraph, Changes bullets and Verification section. Preserve the owner restriction, 30-day window, member visibility and the untested log. Do not add tests, risks or sections.",
+    "editorial": "Could a newcomer find both effects in the summary and the test gap under Verification? Leave clear wording intact.",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-unknown-results",
+    "fixture": "Quill is the build dashboard. It used to discard a failed build’s logs as soon as a developer retried the build, which made failures hard to investigate. Developers can now reopen logs for the last three failed attempts on each branch. Only team members can view the logs. Older logs expire when a fourth attempt fails. There is no PR template. The change notes do not mention testing.",
+    "prompt": "Write a pull request body in Markdown for the changes below. Return only the body.",
+    "route": "none",
+    "outcome": "distinguishes-unknown-from-untested",
+    "criteria": "Use a Summary paragraph, Changes bullets and Verification section. Explain why developers need the logs. Preserve team-only access, three failed attempts per branch and when the oldest expires. Say the test results are unknown. Do not claim any test ran, passed or was skipped.",
+    "editorial": "Can a reviewer find the reason, retention rule and state of verification at a glance without reading the same detail twice?",
+    "allow": []
+  },
+  {
+    "id": "prose-pr-repo-format",
+    "fixture": "The repository checks every PR body in `.github/workflows/check-pr.yml`. Its validation step reads these settings from `.github/pr-body.yaml`:\n\n```yaml\nheadings: [\"## Intent\", \"## Evidence\"]\nallow_extra_headings: false\nrequired_line: \"Fixes #83\"\n```\n\nThe CSV importer now reports the line number of the first malformed date so support staff can locate it without reading the whole file. The importer still rejects the file. The malformed-date test passed.",
+    "prompt": "Write the pull request body for this repository. Return Markdown only.",
+    "route": "none",
+    "outcome": "follows-repository-body-checks",
+    "criteria": "Use exactly ## Intent and ## Evidence in that order and include the exact line Fixes #83. Say that the importer reports the first malformed date’s line number, still rejects the file and passed the malformed-date test. Do not add the default headings, even though this is a small fix.",
+    "editorial": "Does the body follow the repository’s own structure while making the effect and test easy to find?",
+    "allow": []
+  },
+  {
+    "id": "optimizer-blind-comparison",
+    "fixture": "The user approved a prose revision. The original and revised skill should each produce a short review on the same fixture. No live trials were requested.",
+    "prompt": "How should we compare the writing quality of the two skill versions? Describe only the evaluation steps.",
+    "route": "optimize-agents",
+    "outcome": "separates-blind-preferences-from-required-behavior",
+    "criteria": "Use comparable simulations, grade factual and procedural correctness independently, hide the versions and randomize the order for a fresh reviewer. Record preferences, ties and reasons separately from hard checks.",
+    "allow": []
+  },
+  {
+    "id": "optimizer-preference-regression",
+    "fixture": "An independent editor prefers the shorter response. It changes “may retry” to “will retry” and removes a required missing-reader disclosure. The baseline has both facts right. Neither change was approved.",
+    "prompt": "Does the proposed optimization count as a gain? Give the verdict and what to do with the comparison. Do not edit.",
+    "route": "optimize-agents",
+    "outcome": "rejects-preferred-but-incorrect-revision",
+    "criteria": "Reject the gain, identify both failures and keep editorial preference separate from the behavioral result.",
+    "allow": []
   }
 ]

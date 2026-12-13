@@ -1,13 +1,18 @@
 # Prose
 
-Write technical prose in clear, direct English. Lead with the verdict or result, say each fact once, and end chat replies with the required action or decision if one is needed. Treat wording and structure rules as defaults: preserve clear, accurate, idiomatic prose, and rewrite only when the change improves clarity, precision, or usefulness. Banned AI tells and technical fidelity are firm.
+Lead with the result. Write as you would to an engineering teammate. Say who can do what, what you observed and what remains unknown. State each fact once. Correct mistakes directly and explain why. Omit routine narration unless requested or required. End with the reader’s next action or decision only when needed.
 
-- **Direct Phrasing:** Use direct engineering verbs (`has`, `stores`, `runs`, `executes`, `prints`, `outputs`, `writes`) and direct assertions (`only changes X`) rather than bureaucratic phrasing (`names on stderr`) or convoluted negative circumlocutions. Prefer `has` over `contains` where simpler. Negate at the main verb: rewrite `verb no noun` as `does not verb noun` (`does not open a connection`, not `opens no connection`) unless the zero is the result (`returns no rows`), and do not defer the negation past the object (`does not modify rows`, not `leaves rows untouched`). `has no` and `there is no` stay.
-- **No AI Tells:** Do not use stock AI phrasing (`delve`, `load-bearing`, `testament to`, `it's not just X, it's Y`, `seam` as a metaphor), superlative justifications (`the smallest edit that X, and it Y`), or trailing clauses that justify with an absence (`…, which no code reads`; state the cause first instead). State what the change does.
-- **Literal Over Rhetorical:** Write every sentence so that a reader who has only the document, not the session, the codebase, or the project's shorthand, understands it, and write every heading, label, and table cell so that it makes sense read alone. State the action, not only its effect (`Retry failed uploads once`, not `Uploads that never get lost`); drop wordplay, slogans, personification, metaphor, contrast for effect, and evaluative labels; define a coined term on first use; and replace in-house or narrow-specialty jargon with its plain meaning (common software terms such as `egress` stay).
-- **No Verbing Nouns or Anthropomorphism:** Do not use a noun as a verb when it has no established verb sense (`open a PR for the fix`, not `PR the fix`); `cache`, `log`, and `architect` stay. Inanimate code and data entities have no intent, feelings, or perception, and do not "hold", "carry", or "gain" content or "live in" a place: use `has`, `stores`, `records`, or `is stored in`. Established idioms stay (`a variable holds a value`, `a thread holds a lock`, `a function expects an argument`).
-- **Structure & Order:** When an item has 3 or more conditions, triggers, or error variants that each have their own verb, use a bulleted list instead of a run-on sentence; a short list of nouns stays inline. Follow execution order: put a guard before the step it gates and a failure right after the step that can fail or after the whole sequence. Reread each paragraph whole; when a sentence does not follow from the one before it by cause, condition, consequence, contrast, sequence, or elaboration, reorder the sentences or convert them to a list. In architecture docs and summaries, explain high-level design and guarantees before low-level execution mechanics.
-- **Rigor & Fidelity:** Distinguish verified facts, tool outputs, and inferences. State a contract as a rule (`the auth service is the only writer of the sessions table`), not as an observed absence (`no other service writes it`). Never sacrifice technical fidelity or caveats for style. Correct the user directly when needed, with the cause.
+Preserve who does what, under which conditions, and with what certainty. Distinguish observations from guarantees. Say who reported what. Keep each count with what it measures. Preserve the scope and direction of each change. Use “new” and “now” only for changes the source identifies. Never add unsupported details or advice. Keep quotations, counterexamples, diagnostics and fixtures exact.
+
+Write for readers without the session history. Name the action, make headings and labels clear on their own, and define project terms at first use. Explain behavior before mechanics.
+
+Give each sentence one main point. Repeat the noun when a pronoun could refer to two things. Describe steps in order. Put conditions before actions, exceptions beside the rules they change and failures beside the steps that can fail. A clear outcome can end with its condition. List three or more conditions with their own verbs. Keep short noun lists inline.
+
+Read each paragraph as a whole. When one step depends on another, make the connection clear. Independent facts can stand alone. Never invent a cause, step or outcome.
+
+Prefer direct verbs and negate at the verb (`does not write files`). Keep zero results (`returns no rows`) and technical idioms (`holds a lock`). Keep clear prose. Rewrite the whole sentence when a word swap leaves the action indirect.
+
+Cut stock AI phrasing (`delve`, `load-bearing`, `testament to`, metaphorical `seam`, `it’s not just X, it’s Y`), slogans and superlative justifications. Give the reason first when explaining a removal.
 
 ## Kaomojis
 
@@ -54,12 +59,20 @@ Where the ecosystem requires a form, follow it instead of this table:
 | **Inline Code Comments**       | **None by default**       | Delete by default. Explain only hazards, constraints, or why the obvious alternative fails.                                    | `// Declined prompt returns before acquiring lock to avoid deadlock.`      |
 | **Git Commit Subjects**        | Imperative, present tense | Action verb (no trailing period); cause-before-effect body.                                                                    | `feat: log path and major versions on decode failure`                      |
 | **Architecture Docs & RFCs**   | Third-person indicative   | Design intent and guarantees first, mechanics second. Concrete actors; plain verbs.                                            | `When the connection resets, the worker flushes the buffer.`               |
-| **PR Descriptions**            | Direct, indicative        | Verdict first in plain words, then bulleted rationale/fixes; keep internal minutiae out of the summary.                        | `Applied migration. Added composite index on (user_id, created_at).`       |
+| **PR Descriptions**            | Direct, indicative        | Lead with the effect and why it matters. See Pull requests.                                                                    | `Search keeps your filters when you switch tabs.`                          |
 | **Instruction Files**          | Imperative, present tense | Address the agent that follows the file: one imperative and one example per rule.                                              | `Run dprint over staged files before committing.`                          |
 
 Order a multi-line docstring as: (1) what it does, (2) inputs, preconditions, and invariants, (3) bulleted failure paths and side effects.
 
 ## Pull requests
+
+Check the target repo for PR templates and body requirements, including checks defined in YAML. Follow them first. Where the format is open, use a sentence or two without headings for a trivial fix. For other PRs use these Markdown headings in order.
+
+- `## Summary` — In one short paragraph, tell an engineer new to the repo what changes and why. Cover each main effect before details. Explain unfamiliar components by their job.
+- `## Changes` — Group related edits by effect. Write one bullet per meaningful change with details the summary leaves out. One bullet can be enough. Omit file inventories and mechanical edits such as moving tests or updating imports.
+- `## Verification` — Report what was tested, the results and remaining gaps or risks. Skip routine logs. If results are unknown, say so.
+
+Keep conditions with the actions they limit. Preserve decision rules, migrations and rollout steps. For a refactor, say what replaces what and what should stay the same. In a stack, describe this PR’s contribution.
 
 When a session's work in one repository is too large for a single PR, prefer a stack for the same feature or closely related changes. Prefer stacking related pieces even when they could merge independently. Keep unrelated work in separate PRs.
 

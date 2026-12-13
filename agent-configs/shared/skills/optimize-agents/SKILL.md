@@ -85,7 +85,7 @@ Present the design in the format that [references/report.md](references/report.m
 ## 7. Apply and recheck
 
 1. Before editing any skill, including this one, preserve its current definition and affected references for comparison. Include uncommitted and untracked files. Use a revision as the baseline only if it matches the starting contents.
-2. For every skill change, including routine edits, follow [evaluation.md](references/evaluation.md). Define the intended improvement, freeze the cases and expected results, and evaluate the original before editing. Use simulations unless the user requests live trials.
+2. For every skill change, including routine edits, follow [evaluation.md](references/evaluation.md). Define the intended improvement, freeze the cases and expected results, and evaluate the original before editing. Use simulations unless the user requests live trials. For writing improvements, also run the [blind editorial comparison](references/evaluation.md#compare-writing-quality).
 3. Apply the approved design in this session, following the target's rules for who edits which files and on which branch.
 4. Rerun the analyzer and the same traces at the selected depth. Check every changed skill for regressions and score its paired trials with [evaluate.py](scripts/evaluate.py). In deep comparisons, score paired evidence before claiming a gain.
 5. Put new findings in changed files into one follow-up round, and apply them only after the user approves them. Report findings elsewhere for a later run.

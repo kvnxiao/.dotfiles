@@ -144,7 +144,9 @@ identify an undeployed agent directory for comparison. Reported context sizes ar
 For every skill it changes, `optimize-agents` compares the original rules with the final
 instructions and [evaluates both versions](shared/skills/optimize-agents/references/evaluation.md)
 on the same cases. It uses simulations by default. Live comparisons require an explicit request. The
-local scorer compares recorded observations. `just test-agent-skills` tests the scorer offline.
+local scorer compares recorded observations. For writing changes, an independent reviewer also
+compares anonymized samples. Report the reviewer’s preferences separately from behavior scores.
+`just test-agent-skills` tests the scorer offline.
 
 ## Optimization reviews
 

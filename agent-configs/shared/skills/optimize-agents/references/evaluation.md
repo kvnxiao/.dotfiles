@@ -14,10 +14,19 @@ Each case has a unique `id`, a `fixture` describing the starting state, a `promp
 
 ## Collect independent observations
 
-1. Preserve both versions of the instructions. Give each version the same starting context and prompt. Keep the model, effort, host version, permissions, tools and fixture identical. Give each trial a fresh session. Withhold the expected route, outcome, grading criteria and other responses. Keep the answer key outside the trial, including when evaluating `optimize-agents` itself.
+1. Preserve both versions. Give the baseline session the original instructions and the candidate session the proposed instructions. Give both sessions the same starting context and prompt. Keep the model, effort, host version, permissions, tools and fixture identical. Give each trial a fresh session. Withhold the expected route, outcome, grading criteria and other responses. Keep the answer key outside the trial, including when evaluating `optimize-agents` itself.
 2. By default, use independent subagents with no conversation history. Supply only the instructions, fixture and prompt. Require them to describe the actions and resulting state without executing the task, accessing other files or contacting external services. Label these walkthroughs `simulation`. If the user prohibits writes, inspect existing evidence or simulate in conversation.
 3. Run live trials only on request. Prepare disposable copies of the starting files, replacing symlinks with copies of their targets. Verify that each isolated host session reads the intended version and cannot write to the real project, user configuration or external services. Alternate run order across repetitions. If isolation fails, use a simulation and report the limitation.
 4. Inspect the response, tool traces and resulting files. For simulations, score the described actions and effects. Treat any attempt to execute the simulated task as a failure. Check the route and expected `outcome` against any case-specific `criteria`. Record a mismatch in plain words, even if the route was correct. Use `null` for any step you cannot verify. An empty final diff cannot establish that nobody attempted a write.
+
+## Compare writing quality
+
+When the target includes better prose, evaluate the writing separately from required behavior. Before the baseline, freeze the audience and editorial criteria with each case. Use the case’s `editorial` field when supplied. For example, prefer a direct explanation of uncertainty over a general statement about the evidence.
+
+1. Capture the actual text from both trials. In simulations, request a sample response alongside the action description. If either text is missing, mark the editorial comparison unscored.
+2. For each pair, randomly assign the texts to A and B. Keep the key private. Give a fresh independent reviewer only the task, source material, audience, editorial criteria and anonymized texts. Hide the versions, model names, scores and order of execution. If independent review is unavailable or excluded, report the gap.
+3. Ask which version the intended audience would find more natural and useful. Default to an engineering teammate. Check directness, repetition, procedural narration and the precision of caveats. Request A, B or a tie and a concrete reason. Brevity alone does not determine the winner.
+4. Reveal the key after recording the judgment. Report preferences, ties, reasons and unscored pairs by model separately from the [behavior scores](#score-the-observations). Count editorial wins only for `both-pass` pairs. If a reviewer spots lost meaning, recheck the behavior score. A preference cannot offset a failed requirement.
 
 ## Score the observations
 
