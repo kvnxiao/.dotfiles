@@ -1,5 +1,9 @@
 import json
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import evaluate
 
@@ -108,6 +112,25 @@ class ComparisonChecks(unittest.TestCase):
         for key, value in (("kind", "simulation"), ("trial", "2")):
             rows = evaluate.compare(self.cases, [self.before, self.after | {key: value}])
             self.assertEqual([row["status"] for row in rows], ["unscored", "unscored"])
+
+    def test_rejects_invalid_case_documents(self) -> None:
+        valid = json.dumps(self.cases)
+        documents = {
+            "unknown field": json.dumps([self.cases[0] | {"requires": []}]),
+            "duplicate key": valid.replace("{", '{"allow": [], "allow": [], '),
+            "too deep": "[" * 2000 + "]" * 2000,
+            "too large": " " * (8 * 1024 * 1024) + valid,
+        }
+        with TemporaryDirectory() as directory:
+            cases = Path(directory) / "cases.json"
+            runs = Path(directory) / "runs.json"
+            runs.write_text("[]", encoding="utf-8")
+            for name, document in documents.items():
+                with self.subTest(name=name), redirect_stderr(StringIO()):
+                    cases.write_text(document, encoding="utf-8")
+                    with self.assertRaises(SystemExit) as result:
+                        evaluate.main([str(runs), "--cases", str(cases)])
+                    self.assertEqual(result.exception.code, 2)
 
     def test_rejects_invalid_or_duplicate_observations(self) -> None:
         for key, value in (

@@ -6,10 +6,12 @@ Use this format for the step 6 design and for a report-mode reply.
 
 Report lost requirements, unauthorized actions and incorrect routing first. A lower cost cannot compensate for a regression. For a deep comparison, separate live evidence, simulations and unscored cases. Report tool calls, user turns and elapsed time when observed.
 
-Estimate each saving as the tokens a change removes from a load times the loads per traced request, and label it an estimate. Rank recommendations by severity, then by saving times how often the workflow runs. When nothing records how often, infer it from the triggers and say so.
+Rank recommendations by the effect on correctness, safety and everyday user effort. Use frequency and net savings to break ties. Label inferred frequency. Estimate tokens removed per load times loads per request, subtract added reads and mark unknowns.
+
+When traces are available, compare matched requests separately before totaling them. Distinguish startup instructions from tool results, repeated input across turns and delegate work. Report cached input according to the host’s accounting. Avoid counting it twice. A shorter file alone cannot establish lower total input, cost or latency. Report unexplained differences.
 
 - **High:** a `truncates` finding, a broken reference, contradictory rules, or a gate a workflow can skip.
-- **Medium:** a `risk` finding on a file a trace reads, or a saving on every session, on every delegate, or on a frequent request.
+- **Medium:** a `risk` finding on a file a trace reads, repeated user intervention or avoidable work that materially slows a common request.
 - **Low:** everything else.
 
 ## Report mode

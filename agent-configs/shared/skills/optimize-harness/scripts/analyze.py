@@ -1575,7 +1575,7 @@ def placeholders(a: Analysis, nodes: set[Path]) -> list[str]:
 
 def report(a: Analysis) -> list[str]:
     out = [
-        f"# optimize-agents analyzer: {a.root.as_posix()}",
+        f"# optimize-harness analyzer: {a.root.as_posix()}",
         "Configured estimates only. Runtime context was not observed. Approximate tokens use bytes / 4 with repeated padding capped at four bytes and modeled listing lengths. Repo paths resolve inside the repository. User paths resolve outside it.",
         "",
     ]

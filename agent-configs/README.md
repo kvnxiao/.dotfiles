@@ -173,13 +173,13 @@ tests use temporary bundles and require Node.js; they do not test browser intera
 
 ## Agent skill reviews
 
-Use [optimize-agents](shared/skills/optimize-agents/SKILL.md) for a quick inspection, a read-only
+Use [optimize-harness](shared/skills/optimize-harness/SKILL.md) for a quick inspection, a read-only
 report or a deep comparison. An interactive redesign requires approval before edits. The analyzer
 groups findings by default. Pass `--all` for individual findings or `--agent-root HOST=PATH` to
 identify an undeployed agent directory for comparison. Reported context sizes are estimates.
 
-For every skill it changes, `optimize-agents` compares the original rules with the final
-instructions and [evaluates both versions](shared/skills/optimize-agents/references/evaluation.md)
+For every skill it changes, `optimize-harness` compares the original rules with the final
+instructions and [evaluates both versions](shared/skills/optimize-harness/references/evaluation.md)
 on the same cases. It uses simulations by default. Live comparisons require an explicit request. The
 local scorer compares recorded observations. For writing changes, an independent reviewer also
 compares anonymized samples. Report the reviewer’s preferences separately from behavior scores.

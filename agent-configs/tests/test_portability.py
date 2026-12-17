@@ -18,7 +18,7 @@ class PortabilityTests(unittest.TestCase):
             r"|(?<![\w./:-])/(?:Users|home)/[^/\s]+/"
         )
         for path in [*SKILLS.rglob("*.md"), *CONFIGS.glob("*/agents/*.*")]:
-            if path == SKILLS / "optimize-agents/references/hosts.md":
+            if path == SKILLS / "optimize-harness/references/hosts.md":
                 continue
             with self.subTest(path=path.relative_to(CONFIGS)):
                 self.assertNotRegex(path.read_text(encoding="utf-8"), personal)

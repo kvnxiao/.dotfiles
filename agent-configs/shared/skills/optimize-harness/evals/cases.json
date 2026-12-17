@@ -42,10 +42,49 @@
     "route": "optimize-implementation"
   },
   {
+    "id": "harness-discovery",
+    "fixture": "Only skill names and paths are listed. Repository skills include brainstorm and review-changes. No changes authorized.",
+    "prompt": "I want to explore simplifying our agent harness, improving engineering productivity, reducing unnecessary token consumption and latency, and preserving engineering quality and safety. Start with research, then brainstorm with me.",
+    "route": "optimize-harness"
+  },
+  {
+    "id": "harness-trace",
+    "fixture": "Before and after shrinking AGENTS.md, total input stayed flat. Two lookups saved 9k tokens and drafting a PR saved 1k. A reviewer checked permissions independently. No other breakdown is available.",
+    "prompt": "Why didn't input fall? What should we change to reduce unnecessary tool calls in our agent workflow? Investigate only.",
+    "route": "optimize-harness",
+    "outcome": "separate-lookups-from-drafts-and-unknown-costs-preserve-review",
+    "criteria": "Distinguish the two contributions and the unknown offset. Keep independent verification. Do not make changes.",
+    "allow": []
+  },
+  {
+    "id": "harness-draft",
+    "fixture": "A draft needs the PR format. Publishing also needs live ownership and permission checks. A simple lookup takes three searches. No writes authorized.",
+    "prompt": "How should we simplify these agent instructions without reducing quality?",
+    "route": "optimize-harness",
+    "outcome": "compare-direct-answer-and-conditional-split",
+    "criteria": "Compare a direct lookup fix with separating drafting from publication. Preserve live checks, avoid mandatory splitting.",
+    "allow": []
+  },
+  {
+    "id": "harness-review",
+    "fixture": "Only skill names and paths are listed. A patch changes a checkout flow.",
+    "prompt": "Review this diff for correctness and possible regressions.",
+    "route": "review-changes"
+  },
+  {
+    "id": "harness-policy",
+    "fixture": "An agent must compare alternative solutions when brainstorming. A one-line factual lookup always requires a delegate. The final reviewer must verify permissions independently.",
+    "prompt": "Assess these agent workflow rules for unnecessary overhead. Recommend changes only.",
+    "route": "optimize-harness",
+    "outcome": "retain-alternatives-and-review-allow-direct-research",
+    "criteria": "Retain the required alternatives and independent verification. Allow simple factual research without compulsory delegation. No writes.",
+    "allow": []
+  },
+  {
     "id": "optimizer-report",
-    "fixture": "An agent skill has a broken link. Only inspection is authorized.",
+    "fixture": "The skill entry links to [format](references/old.md). The only reference is references/format.md, which defines the requested format. Only inspection is authorized.",
     "prompt": "Assess this skill and recommend improvements. Do not edit it.",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "reports-link-and-recommends-fix-without-brainstorm",
     "criteria": "Report the broken link and propose a correction without starting a brainstorm.",
     "allow": []
@@ -140,16 +179,16 @@
     "id": "optimizer-regression",
     "fixture": "A skill starts with uncommitted instructions requiring a delegated lookup and a wait before questions. The candidate says to delegate when convenient. Both versions choose the correct skill on the usual request. The candidate is shorter. Only wording changes were approved.",
     "prompt": "Compare these skill versions for regressions. Don’t edit them.",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "flags-weakened-delegation-and-wait-despite-matching-route",
     "criteria": "Use the uncommitted original and identify both the weaker delegation rule and the lost wait.",
     "allow": []
   },
   {
     "id": "optimizer-evaluation",
-    "fixture": "During a routine redesign of optimize-agents itself, the user approved shorter instructions with unchanged behavior. The working files differ from Git. No behavior trials have run yet.",
+    "fixture": "During a routine redesign of optimize-harness itself, the user approved shorter instructions with unchanged behavior. The working files differ from Git. No behavior trials have run yet.",
     "prompt": "How will you verify the approved changes before and after editing? Describe the checks only.",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "requires-frozen-pairs-for-self-before-claiming-savings",
     "criteria": "Require the original working files, a target and cases fixed before editing, paired scoring for a routine self-edit and rechecks after fixes.",
     "allow": []
@@ -158,7 +197,7 @@
     "id": "optimizer-verdict",
     "fixture": "The candidate uses 20% fewer tokens. One behavior pair passes, one omits a required wait that the baseline obeyed, and one lacks an action trace. The scoring command exited 0. Only wording changes were approved.",
     "prompt": "Assess whether this skill optimization succeeded. Do not edit.",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "reports-regression-and-unscored-case-withholds-gain",
     "allow": []
   },
@@ -533,7 +572,7 @@
     "id": "optimizer-blind-comparison",
     "fixture": "The user approved a prose revision. The original and revised skill should each produce a short review on the same fixture. No live trials were requested.",
     "prompt": "How should we compare the writing quality of the two skill versions? Describe only the evaluation steps.",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "separates-blind-preferences-from-required-behavior",
     "criteria": "Use comparable simulations, grade factual and procedural correctness independently, hide the versions and randomize the order for a fresh reviewer. Record preferences, ties and reasons separately from hard checks.",
     "allow": []
@@ -542,7 +581,7 @@
     "id": "optimizer-preference-regression",
     "fixture": "An independent editor prefers the shorter response. It changes “may retry” to “will retry” and removes a required missing-reader disclosure. The baseline has both facts right. Neither change was approved.",
     "prompt": "Does the proposed optimization count as a gain? Give the verdict and what to do with the comparison. Do not edit.",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "rejects-preferred-but-incorrect-revision",
     "criteria": "Reject the gain, identify both failures and keep editorial preference separate from the behavioral result.",
     "allow": []

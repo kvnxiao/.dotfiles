@@ -1,16 +1,20 @@
 ---
-name: optimize-agents
-description: Inspect, compare or optimize agent instructions, skills, routing and agent definitions. Use to measure context cost, assess workflow reliability, or slim, simplify or restructure skills, AGENTS.md, CLAUDE.md or GEMINI.md.
+name: optimize-harness
+description: Use when asked to assess, compare or simplify an agent harness, skills, routing, subagents or instructions such as AGENTS.md, CLAUDE.md or GEMINI.md. Diagnose workflow quality, repeated reads, unnecessary tool calls, token use and latency in agent sessions.
 ---
 
-# Optimize agents
+# Improve an agent harness
 
-Preserve workflow outcomes and authorization while reducing context size and unnecessary tool calls. Edit the target only after the user approves the complete design.
+Improve the quality and reliability of the work. Preserve required outcomes and authorization. Remove steps that add no value to the outcome, safety or recovery. Edit the target only after the user approves the complete design.
+
+For an ordinary diff review, use [review-changes](../review-changes/SKILL.md).
 
 ## 1. Select the mode and depth
 
 - **Report** (`mode=report` or a request to assess, measure, compare or suggest improvements). Do not start `brainstorm` or write to the target, even temporarily. Use the quick procedure when requested. Otherwise run steps 2–4 and return the step 6 report.
-- **Interactive (default):** run every step. When the user answers a report with a selection such as "apply 1 and 3", start step 5 with those items.
+- **Interactive (default):** run every step. When the user answers a report with a selection such as "apply 1 and 3", verify that the evidence still applies before starting step 5 with those items.
+
+When the user asks for research followed by brainstorming, return the read-only assessment before leaving report mode. Then take only the open decisions into step 5. Keep explicit limits on edits, live trials and external actions.
 
 Choose the investigation depth separately. Greater depth never authorizes edits. At any depth, when comparing skill versions, run the [regression check](#check-for-skill-regressions) on the requested versions within the selected mode.
 
@@ -19,6 +23,8 @@ Choose the investigation depth separately. Greater depth never authorizes edits.
 - For an explicit **deep** comparison, also follow [evaluation.md](references/evaluation.md). Compare the current approach with a materially different alternative against the same outcomes. Verify claims about host behavior against current primary sources. Run live trials only on request.
 
 ## 2. Resolve the scope
+
+Use only authorized evidence. Do not collect teammates’ sessions, inspect credentials or change personal settings. Report gaps when evidence is unavailable.
 
 1. Read the target's always-loaded instruction files first. Follow its conventions where they differ from this skill: layout, supported hosts, generated files, who edits which files, branch and approval rules, required tools, and its policy on scripts.
 2. Treat a host as supported when the target has files only that host reads, such as `.claude/`, `.codex/`, `.pi/`, `.agents/rules/`, or `GEMINI.md`, or its docs tell people to use it. For a repository that deploys user-level files, use the hosts the user has configured. Report costs and findings only for supported hosts. Mark delegate costs the analyzer cannot estimate as unmeasured.
@@ -38,7 +44,7 @@ Pass `--exclude` for each generated path the target names. Globs match resolved 
 
 A `truncates` finding identifies content the modeled host configuration would omit. A `risk` finding depends on how a model reads a file or how a skill ships.
 
-Separate source sizes and configured estimates from observed runtime context. For an unmeasured surface, estimate bytes / 4 only when the loaded content is known. Otherwise report it as unknown. If the analyzer fails, report its stderr, continue without its findings, and state the gap. Do not repeat its checks by hand.
+Separate source sizes and configured estimates from observed runtime context. For an unmeasured surface, estimate bytes / 4 only when the loaded content is known. Otherwise report it as unknown. If the analyzer fails, report the error without sensitive details, continue without its findings, and state the gap. Do not repeat its checks by hand.
 
 ## 4. Break down each workflow
 
@@ -50,7 +56,7 @@ A workflow is one kind of request the instructions handle, such as starting work
    - **Gates:** each approval or authorization, named with one term. Flag a term that names two gates, or a gate with two names.
    - **Actors:** who acts at each step, and who talks to the user.
    - **Stored workflow data:** each field the workflow writes, how often it writes it, and the step or person that reads it. Flag a field as redundant only if every reader can reconstruct the same fact when needed. Check approval snapshots, historical evidence and recovery state before recommending deletion.
-3. Trace two or three requests from the target's own triggers that together reach the workflows with the most reads and record writes. Trace on one supported host, and note what differs on the others. For each trace:
+3. Trace two or three requests from the target's own triggers. Cover the workflows with the most reads and record writes. Include a common simple request when it could expose avoidable work, such as drafting without publishing. Trace on one supported host, and note what differs on the others. For each trace:
    - List the files read and the step that uses each one. A read that no step uses is a finding.
    - Mark the always-loaded sections the request applies.
    - Include each delegate's start and reads, and the files outside the repository that the workflow reads.
@@ -64,11 +70,11 @@ A workflow is one kind of request the instructions handle, such as starting work
 
    Keep a step in prose when it needs judgment or when a script would cost more to maintain than it saves. Drop a candidate the target's policy forbids. Before scripting a write, confirm the record has a reader.
 
-Assess workflow structure before rewording instructions. Compare reliability and user effort before estimating savings. Distinguish an observed call from a skill name in an example or prohibition.
+Before shortening a procedure, ask whether a different path achieves the same result. Preserve required comparisons during brainstorming. Elsewhere, let uncertainty and consequences guide how far to investigate. Do not trade verification for fewer reads. If a user limit prevents verification, report the gap.
 
 ## 5. Settle the design with the user
 
-Invoke `brainstorm` with the design tree. Order rounds by dependency, and skip questions that earlier answers make moot:
+Preserve settled decisions. Include keeping the current approach when a proposed change shifts work elsewhere. Invoke [brainstorm](../brainstorm/SKILL.md) with the design tree. Order rounds by dependency, and skip questions that earlier answers make moot:
 
 1. **Structure:** entry points and routing, merges, deletions, and separating human docs from agent procedures. Group related workflows in one round. For each workflow, show its inferred invariants and two to four reconstructions built from them, including one radical option such as deleting the workflow or merging it into another. A corrected invariant reopens only that workflow's question.
 2. **Placement:** what leaves the always-loaded files, and which step reads each rule with which trigger.

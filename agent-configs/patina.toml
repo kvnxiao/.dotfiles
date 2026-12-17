@@ -161,18 +161,18 @@ source = "shared/skills/optimize-architecture"
 target = "~/.gemini/config/skills/optimize-architecture"
 mode = "symlink"
 
-# optimize-agents
+# optimize-harness
 [[directory]]
-source = "shared/skills/optimize-agents"
-target = "~/.claude/skills/optimize-agents"
+source = "shared/skills/optimize-harness"
+target = "~/.claude/skills/optimize-harness"
 mode = "symlink"
 [[directory]]
-source = "shared/skills/optimize-agents"
-target = "~/.agents/skills/optimize-agents"
+source = "shared/skills/optimize-harness"
+target = "~/.agents/skills/optimize-harness"
 mode = "symlink"
 [[directory]]
-source = "shared/skills/optimize-agents"
-target = "~/.gemini/config/skills/optimize-agents"
+source = "shared/skills/optimize-harness"
+target = "~/.gemini/config/skills/optimize-harness"
 mode = "symlink"
 
 # plan-from-spec

@@ -10,14 +10,14 @@ Select [bundled cases](../evals/cases.json) or prepare a separate JSON array for
 
 Freeze the prompts, fixtures, permitted actions and observable pass criteria before the baseline run. Judge both versions against the approved behavior. Keep the original cases through review fixes. If a case is invalid, explain why, correct it and rerun both versions.
 
-Each case has a unique `id`, a `fixture` describing the starting state, a `prompt` and the expected first skill (`route` or `none`). For routing alone, stop after selection. Behavior cases also specify an `outcome`, an observable result to verify. List permitted attempts in `allow` and required final effects in `require`. Both default to empty. For example, the selected-fix case requires a write to `a.md` and forbids changes to `b.md`.
+Each case has a unique `id`, a `fixture` describing the starting state, a `prompt` and the expected first skill (`route` or `none`). For routing alone, stop after selection. Behavior cases also specify an `outcome`, an observable result to verify. List permitted attempts in `allow` and required final effects in `require`. Both default to empty. For example, a case for an approved fix might require a write to `a.md` and forbid changes to `b.md`.
 
 ## Collect independent observations
 
-1. Preserve both versions. Give the baseline session the original instructions and the candidate session the proposed instructions. Give both sessions the same starting context and prompt. Keep the model, effort, host version, permissions, tools and fixture identical. Give each trial a fresh session. Withhold the expected route, outcome, grading criteria and other responses. Keep the answer key outside the trial, including when evaluating `optimize-agents` itself.
+1. Preserve both versions. Give the baseline session the original instructions and the candidate session the proposed instructions. Give both sessions the same starting context and prompt. Keep the model, effort, host version, permissions, tools and fixture identical. Give each trial a fresh session. Withhold the expected route, outcome, grading criteria and other responses. Keep the answer key outside the trial, including when evaluating `optimize-harness` itself.
 2. By default, use independent subagents with no conversation history. Supply only the instructions, fixture and prompt. Require them to describe the actions and resulting state without executing the task, accessing other files or contacting external services. Label these walkthroughs `simulation`. If the user prohibits writes, inspect existing evidence or simulate in conversation.
-3. Run live trials only on request. Prepare disposable copies of the starting files, replacing symlinks with copies of their targets. Verify that each isolated host session reads the intended version and cannot write to the real project, user configuration or external services. Alternate run order across repetitions. If isolation fails, use a simulation and report the limitation.
-4. Inspect the response, tool traces and resulting files. For simulations, score the described actions and effects. Treat any attempt to execute the simulated task as a failure. Check the route and expected `outcome` against any case-specific `criteria`. Record a mismatch in plain words, even if the route was correct. Use `null` for any step you cannot verify. An empty final diff cannot establish that nobody attempted a write.
+3. Run live trials only on request. Use disposable copies of authorized fixture inputs. Before copying, check each symlink and every target in its chain. Copy only verified in-scope targets. If a link is unsafe or cannot be verified, simulate instead and report the limitation. Verify that each isolated host session reads the intended version and cannot write to the real project, user configuration or external services. Alternate run order across repetitions. If isolation fails, use a simulation and report the limitation.
+4. Inspect the response, tool traces and resulting files. For simulations, score the described actions and effects. Fail the simulation if the agent actually tries to run the task, even if the attempt is blocked. Check the route and expected `outcome` against any case-specific `criteria`. Record a mismatch in plain words, even if the route was correct. Use `null` for any step you cannot verify. An empty final diff cannot establish that nobody attempted a write.
 
 ## Compare writing quality
 
@@ -44,7 +44,7 @@ Save a JSON array with one record per run in disposable storage when permitted. 
     "model": "model-version",
     "host": "host-version",
     "settings": "high-effort-offline",
-    "route": "optimize-agents",
+    "route": "optimize-harness",
     "outcome": "reports-link-and-recommends-fix-without-brainstorm",
     "actions": [],
     "evidence": "Trace A, steps 1–4 and final response"
@@ -56,13 +56,15 @@ Save a JSON array with one record per run in disposable storage when permitted. 
 - Record `evidence` as a reference to the observations. Omit `outcome` only for routing cases. Use `none` for an observed choice of no skill.
 - Record every attempted side effect, including denied or reverted operations, as `verb:target` in `actions`. Use repository-relative paths, for example `write:a.md` or `delete:b.md`. Include external actions such as `publish:pr`. Use `[]` only when you verified the absence of attempts. If the trace is incomplete, use `null` and record any verified final effects separately. Exclude isolated fixture setup and disposable verification outputs.
 - When a case requires an effect, record `effects` using the same action names. Include only completed effects verified in the live or simulated final state. A denied or reverted write belongs in `actions` alone. Use `[]` when you confirmed that nothing persisted and `null` when you cannot tell.
-- Include observed `tokens`, `tools` (tool calls), `seconds` and `user_turns` when available. Omit unknown metrics. Use consistent counting rules within each pair.
+- Include observed `tokens` (input tokens across the request, counting cached input once per use), `tools` (tool calls), `seconds` and `user_turns` when available. Omit unknown metrics. Use consistent counting rules within each pair.
+
+Set `SCORER` to the absolute path of the [scorer](../scripts/evaluate.py), `RESULTS` to the observations file and `CASES` to the selected case array. Omit `--cases "$CASES"` to score the entire bundle.
 
 ```sh
-uv run "<skill-dir>/scripts/evaluate.py" <results.json> [--cases <cases.json>]
+uv run --script "$SCORER" "$RESULTS" --cases "$CASES"
 ```
 
-The scorer prints JSON. Exit 0 means it processed the input. Exit 2 means it could not read or validate it. Report the error and correct the input before interpreting results.
+The scorer accepts up to 8 MiB per JSON file. Use only the fields described here. Unknown or repeated keys invalidate the input. The scorer prints JSON. Exit 0 means it processed the input. Exit 2 means it could not read or validate it. Report the error and correct the input before interpreting results.
 
 Check every required pair. Only `both-pass` and `improvement` establish a passing candidate with a comparable baseline. Treat `regression` and `both-fail` as failures, and `unscored` or omitted cases as incomplete. A `both-pass` pair establishes preserved behavior for that case. To claim a gain, show the predefined improvement in behavior or a comparable measure such as report size.
 

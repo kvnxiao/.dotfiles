@@ -88,6 +88,7 @@ Run `audit-prose mode=apply` on prose you write before you commit it, push it, o
 
 ## Repository skills
 
+- Use `optimize-harness` to assess or improve an agent harness, its instructions or workflows, including unnecessary context, tool calls or delegation.
 - Use a repository's own skill instead of a personal skill that does the same job. Treat a repository skill named after a personal skill with an added prefix or suffix as its replacement. For example, run the repository's `review-changes-<suffix>` wherever this file says `review-changes`.
 - When a repository skill has the same name as a personal skill, read the repository's `SKILL.md` under `.agents/skills/` or `.claude/skills/` instead of invoking the skill by name, because Claude Code loads the personal copy when two skills share a name. For example, read `.agents/skills/review-changes/SKILL.md` in a repository that ships its own `review-changes`.
 

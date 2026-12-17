@@ -79,7 +79,7 @@ check:
 test-agent-skills:
     uv run --no-project --managed-python --python 3.15 --with {{markdown_it}} -m unittest discover -s agent-configs/tests -p 'test_*.py'
     uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/review-spec/scripts -p 'test_*.py'
-    uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/optimize-agents/scripts -p 'test_*.py'
+    uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/optimize-harness/scripts -p 'test_*.py'
     uv run --no-project --managed-python --python 3.15 -m unittest discover -s agent-configs/shared/skills/learn-coding-dsa/scripts -p 'test_*.py'
     uv run --no-project --managed-python --python 3.15 --with {{markdown_it}} --with jsonschema==4.23.0 -m unittest discover -s agent-configs/shared/skills/learn-system-design/scripts -p 'test_*.py'
 
