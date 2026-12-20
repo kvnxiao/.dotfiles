@@ -32,8 +32,8 @@ Shared behavioral defaults for agents.
 
 - Before implementing any request, read the full request and relevant context, regardless of length. Include any referenced issue or plan and its relevant discussion. Identify unknowns upfront and resolve factual questions through read-only investigation.
 - Assume the harness supports subagents. Delegate without asking for permission when a workflow calls for it. Respect explicit user limits on delegation.
-- Use the `brainstorm` skill to settle explicitly open or deferred product and implementation decisions before coding, even when the choices are easy to reverse. Preserve settled decisions and work only through the open questions.
-- For other ambiguity, ask before implementing only when interpretations diverge materially and the wrong choice is costly to reverse; use `brainstorm` to settle those decisions. Otherwise, state material assumptions and proceed.
+- Use the `brainstorm` skill when asked to brainstorm or explore options, including questions like “How can we do this better?” or “How might we change this?” Answer ordinary how-to questions and factual comparisons directly.
+- Use `brainstorm` when a requested change leaves decisions open or deferred, even reversible ones, or when materially different interpretations would be costly to undo. Preserve settled choices. For other ambiguity, state material assumptions and proceed.
 - Ask necessary clarification questions upfront and wait for answers before coding. If the task needs no clarification after investigation, proceed without inventing questions.
 - When presenting options, put the recommended option first and label it `(Recommended)`.
 - Do not abstract single-use code, and do not extract a literal unless a caller needs it. Name a constant when more than one place uses the rule it encodes; derive dependent values from existing data or metadata.

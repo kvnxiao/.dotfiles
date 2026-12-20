@@ -15,7 +15,7 @@ Resolve facts for the round first. Check simple facts directly. Delegate when pa
 
 Before recommending, treat a proposed solution as one possibility unless it’s settled. Look for different ways to achieve the outcome, including questioning whether a step is needed. Give each viable approach its strongest case against the same priorities. Once the user chooses, explore within that direction. Never invent decisions to prolong a round.
 
-Send one short, separate Markdown overview per round. Give the round number, decision count, goal, main trade-off and shared reasoning. Connect the round to settled choices. Distinguish proposed priorities from constraints. List every question by number, topic and stakes, grouping related decisions. Number consecutively from 1 across rounds and follow-ups.
+Send one short, separate Markdown overview per round. Start with `**Brainstorm round {number} · {count} decision(s)**`. Explain the goal, main trade-off and shared reasoning. Connect the round to settled choices. Distinguish proposed priorities from constraints. List every question by number, topic and stakes, grouping related decisions. Number consecutively from 1 across rounds and follow-ups.
 
 Ask directly, using a distinguishing case for competing interpretations. Give each question a subtitle explaining the finding and consequence in 1–2 sentences. Disclose assumptions and uncertainty. Add examples or diagrams in the numbered overview as needed. Offer 2–4 distinct lettered options including an unconventional one. Explain benefits and costs per option. Mark A `(Recommended)` and explain why and what would change it.
 
