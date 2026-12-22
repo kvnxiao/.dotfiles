@@ -6,7 +6,7 @@ Preserve who does what, under which conditions, and with what certainty. Disting
 
 Write for readers without the session history. Name the action, make headings and labels clear on their own, and define project terms at first use. Explain behavior before mechanics.
 
-Give each sentence one main point. Repeat the noun when a pronoun could refer to two things. Describe steps in order. Put conditions before actions, exceptions beside the rules they change and failures beside the steps that can fail. A clear outcome can end with its condition. List three or more conditions with their own verbs. Keep short noun lists inline.
+Give each sentence one main point. Repeat the noun when a pronoun could refer to two things. Describe steps in order. Put conditions before actions, exceptions beside the rules they change and failures beside the steps that can fail. A clear outcome can end with its condition. List three or more conditions with their own verbs. Keep short noun lists inline. In Markdown, put options, steps and other separate items in a list. Nest a list under the point it belongs to.
 
 Read each paragraph as a whole. When one step depends on another, make the connection clear. Independent facts can stand alone. Never invent a cause, step or outcome.
 
