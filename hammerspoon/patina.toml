@@ -1,0 +1,4 @@
+[[file]]
+source = "init.lua"
+target = "~/.hammerspoon/init.lua"
+when = "patina.os == 'macos'"
