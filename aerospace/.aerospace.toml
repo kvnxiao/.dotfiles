@@ -219,6 +219,7 @@ alt-shift-h = "layout tiles horizontal"
 alt-shift-v = "layout tiles vertical"
 alt-shift-a = "layout accordion"
 alt-shift-d = "layout floating"
+alt-shift-t = "layout tiling"
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#focus
 alt-j = "focus left"
