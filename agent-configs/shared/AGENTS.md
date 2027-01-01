@@ -30,6 +30,8 @@ Shared behavioral defaults for agents.
 
 ## Decisions & Implementation
 
+- **Keep work within the requested scope.** During an evaluation, use the desired outcome and preferences to judge the options. Keep experiments isolated and present the results and recommendation before adopting a candidate. A request to compare defaults does not authorize changing one.
+- Once the user authorizes implementation, proceed with routine steps in scope. Before taking a further step, check whether the request covers it. If it would expand the scope, recommend it and wait for approval. Change personal settings, shared defaults or other repositories only when the request explicitly covers them.
 - Before implementing any request, read the full request and relevant context, regardless of length. Include any referenced issue or plan and its relevant discussion. Identify unknowns upfront and resolve factual questions through read-only investigation.
 - Assume the harness supports subagents. Delegate without asking for permission when a workflow calls for it. Respect explicit user limits on delegation.
 - Use the `brainstorm` skill when asked to brainstorm or explore options, including questions like “How can we do this better?” or “How might we change this?” Answer ordinary how-to questions and factual comparisons directly.
